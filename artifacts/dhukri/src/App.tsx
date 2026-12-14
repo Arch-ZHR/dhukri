@@ -39,7 +39,7 @@ const banks: Bank[] = [
 const copy = {
   ar: {
     navHome:'الرئيسية', navRequest:'طلب جديد', navBanks:'البنوك والردود', navReport:'الملخص',
-    lang:'English', eyebrow:'مساحة خاصة للاستفسارات المصرفية', headline:'وين راحت حساباتي؟', homeSubtitle:'اكتب بياناتك مرة وحدة، ونجهز لك طلب لكل بنك في الكويت', moneyMessage:'ما ننقل أي فلوس، ونجهز لك الطلبات وأنت ترسلها للبنوك عبر قنواتها الرسمية', welcome:'طلب واحد جاهز لكل بنك، وتتبع الردود بضغطة',
+    lang:'English', pageTitle:'ذُخري | خيط يوصلك لحقّك', eyebrow:'حوالي ٩٠ مليون دينار منسية في بنوك الكويت', headline:'وين راحت حساباتي؟', homeSubtitle:'اكتب بياناتك مرة وحدة، ونجهز لك طلب لكل بنك في الكويت.', moneyMessage:'ما ننقل أي فلوس، ونجهز لك الطلبات وأنت ترسلها للبنوك عبر قنواتها الرسمية', welcome:'طلب واحد جاهز لكل بنك، وتتبع الردود بضغطة',
     start:'ابدأ البحث', demo:'جرّب كـ نورة (تجربة)', demoNotice:'هذه تجربة باسم نورة؛ لم يُرسل أي طلب إلى أي بنك.',
     steps:['اكتب بياناتك مرة وحدة','أرسل الطلبات الجاهزة وتابع الردود','شوف تقريرك وطالب بفلوسك'], stepText:['نستخدم الاسم والبريد الإلكتروني الاختياري فقط.','خطاب منفصل لكل بنك، مع خانة هوية فارغة للتعبئة اليدوية.','تابع رد كل بنك، ثم اتبع إجراءاته للمطالبة بأي أموال مستحقة.'],
     inquiries:'طلباتك', noInquiries:'ما بديت للحين.', noInquiryText:'اكتب بياناتك مرة وحدة ونجهز طلب لكل بنك.', newRequest:'إنشاء طلب', viewAll:'عرض الكل',
@@ -54,12 +54,12 @@ const copy = {
     nextTitle:'إذا أخبرك البنك بوجود حساب', nextText:'تواصل مباشرةً مع البنك عبر موقعه أو فرعه الرسمي لمعرفة المستندات والإجراءات الحالية. لا ترسل وثائق حساسة عبر روابط غير موثوقة.',
     nextSteps:['اتصل بالبنك باستخدام قناة رسمية تجدها بنفسك.','اسأل عن إثبات الهوية والمستندات المطلوبة وطريقة التحقق من صفتك.','لا تدفع رسوماً لوسيط ولا تشارك كلمة مرور أو رمز تحقق.'],
     safety:'تنبيه مهم', safetyText:'ذُخري أداة تنظيم مجانية فقط. لا تضمن العثور على حساب أو استرداد أموال، ولا تمثل بنكاً أو جهة حكومية. لا توجد مدفوعات أو خدمة إرسال آلي.',
-    footer:'ذُخري | أداة مجانية لتنظيم الاستفسارات المصرفية العائلية.', footerNote:'لا تشارك أرقام الهوية أو الحسابات أو كلمات المرور هنا. الإرسال والمتابعة عبر القنوات الرسمية للبنك.',
+    footer:'خيط يوصلك لحقّك', footerNote:'لا تشارك أرقام الهوية أو الحسابات أو كلمات المرور هنا.',
     letterSubject:'الموضوع: استفسار عن حساب مصرفي قديم محتمل', letterGreeting:'السادة / فريق خدمة العملاء المحترمين،', letterBody:'أرجو التكرم بمساعدتي في التحقق مما إذا كان لديكم حساب مصرفي قديم مسجل باسمي، أو حساب سبق أن فُتح باسمي.', letterIdentity:'الرقم المدني: ____________________________________ (يُستكمل بخط اليد)', letterRequest:'يرجى إرشادي إلى إجراءات التحقق والمستندات المطلوبة عبر قنواتكم الرسمية. لا أرسل أي بيانات أو مستندات حساسة عبر هذا الخطاب ما لم تطلبها الجهة المختصة بطريقة آمنة.', letterThanks:'وتفضلوا بقبول فائق الاحترام،', letterName:'الاسم:', letterContact:'البريد الإلكتروني (اختياري):', letterDate:'التاريخ:', letterArabicTitle:'نموذج خطاب استفسار', letterEngTitle:'Inquiry letter template', letterEnglishHead:'ENGLISH', letterArabicHead:'العربية', back:'رجوع', reportCta:'عرض الملخص', notFoundTitle:'الصفحة غير موجودة', notFoundText:'لم نتمكن من العثور على هذه الصفحة.',
   },
   en: {
     navHome:'Home', navRequest:'New inquiry', navBanks:'Banks & replies', navReport:'Summary',
-    lang:'العربية', eyebrow:'A private space for bank inquiries', headline:'What happened to my accounts?', homeSubtitle:'Enter your details once, and we prepare a request for every bank in Kuwait', moneyMessage:"We never move money. We prepare the requests, and you send them through each bank's official channels", welcome:'One ready request for every bank, and track every reply with one tap',
+    lang:'العربية', pageTitle:"Dhukri | The thread back to what's yours", eyebrow:'About KD 90 million sits forgotten in Kuwaiti banks', headline:'What happened to my accounts?', homeSubtitle:'Enter your details once, and we prepare a request for every bank in Kuwait.', moneyMessage:"We never move money. We prepare the requests, and you send them through each bank's official channels", welcome:'One ready request for every bank, and track every reply with one tap',
     start:'Start my search', demo:'Try as Noura (demo)', demoNotice:'This is a sample form for Noura; no request has been sent to any bank.',
     steps:['Enter your details once','Send the ready requests and track the replies','See your report and claim your money'], stepText:['We use only your name and optional email.','A separate request for every bank, with the ID field left blank for handwriting.','Track every reply, then follow the bank’s steps to claim any eligible money.'],
     inquiries:'Your requests', noInquiries:'You haven’t started yet.', noInquiryText:'Enter your details once and we’ll prepare a request for every bank.', newRequest:'Create a request', viewAll:'View all',
@@ -74,22 +74,14 @@ const copy = {
     nextTitle:'If a bank says an account may exist', nextText:'Contact the bank directly using its official website or branch to learn current documents and procedures. Never send sensitive documents through untrusted links.',
     nextSteps:['Contact the bank through an official channel you find independently.','Ask about identity verification, required documents, and how to prove your entitlement.','Do not pay an intermediary or share a password or verification code.'],
     safety:'Please note', safetyText:'Dhukri is a free organizing tool only. It cannot guarantee an account or recovery of money, and is not a bank or government service. No payment or automatic sending is involved.',
-    footer:'Dhukri | A free tool to organize family bank inquiries.', footerNote:'Do not share ID numbers, account numbers, or passwords here. Send and follow up through official bank channels.',
+    footer:"The thread back to what's yours", footerNote:'Do not share ID numbers, account numbers, or passwords here.',
     letterSubject:'Subject: Inquiry about a possible old bank account', letterGreeting:'Dear Customer Service Team,', letterBody:'I would be grateful if you could help me check whether an old bank account may be registered in my name, or an account I may have opened in the past.', letterIdentity:'Civil ID: ____________________________________ (to be completed by hand)', letterRequest:'Please guide me to your official verification procedure and required documents. I will not send sensitive details or documents with this letter unless requested securely by the appropriate team.', letterThanks:'Sincerely,', letterName:'Name:', letterContact:'Email (optional):', letterDate:'Date:', letterArabicTitle:'نموذج خطاب استفسار', letterEngTitle:'Inquiry letter template', letterEnglishHead:'ENGLISH', letterArabicHead:'العربية', back:'Back', reportCta:'View summary', notFoundTitle:'Page not found', notFoundText:'We could not find that page.',
   }
 };
 
 function Logo({ lang }: { lang: Lang }) {
   return <Link href="/" className="brand" data-testid="link-brand-home" aria-label={lang === 'ar' ? 'الصفحة الرئيسية لذُخري' : 'Dhukri home'}>
-    <svg className="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M24 2 46 24 24 46 2 24Z" fill="#c9a35b"/>
-      <path d="M24 7 41 24 24 41 7 24Z" fill="#0f1b33"/>
-      <path d="M24 11 37 24 24 37 11 24Z" fill="none" stroke="#d9bd83" strokeWidth="1.3"/>
-      <path d="M5 5 10 10 5 15 0 10Z" fill="#c9a35b"/><path d="m43 5 5 5-5 5-5-5Z" fill="#c9a35b"/>
-      <path d="m5 33 5 5-5 5-5-5Z" fill="#c9a35b"/><path d="m43 33 5 5-5 5-5-5Z" fill="#c9a35b"/>
-      <circle cx="24" cy="21" r="3.2" fill="#c9a35b"/><path d="M22.2 23.3h3.6l1.2 8h-6z" fill="#c9a35b"/>
-    </svg>
-    <span><span className="brand-ar">ذُخري</span><span className="brand-en">DHUKRI</span></span>
+    <img className="brand-logo" src="/assets/dhukri-logo-horizontal-dark-transparent.png" alt={lang === 'ar' ? 'ذُخري' : 'Dhukri'} />
   </Link>;
 }
 
@@ -109,7 +101,7 @@ function Shell({ lang, setLang, children }: { lang:Lang; setLang:(v:Lang)=>void;
       <nav className="nav" aria-label={lang==='ar'?'التنقل الرئيسي':'Main navigation'}>{nav.map(([href,label])=><Link key={href} href={href} className={`nav-link ${path===href?'active':''}`} data-testid={`link-nav-${href.slice(1)||'home'}`}>{label}</Link>)}</nav>
     </div><Sadu/></header>
     <main className="main">{children}</main>
-    <Sadu/><footer className="site-footer"><div className="footer-inner"><div><span className="footer-brand">ذُخري · DHUKRI</span><div style={{marginTop:5}}>{t.footer}</div></div><div className="footer-disclaimer">{t.footerNote}</div></div></footer>
+    <Sadu/><footer className="site-footer"><div className="footer-inner"><div><span className="footer-brand">ذُخري · DHUKRI</span><div style={{marginTop:5}}>{t.footer}</div></div><div className="footer-disclaimer">{t.footerNote} {t.moneyMessage}</div></div></footer>
   </div>;
 }
 
@@ -133,6 +125,7 @@ function Workspace() {
   const [printingId,setPrintingId]=useState<string|null>(null);
   const [path,setPath]=useLocation();
   const t=copy[lang], rtl=lang==='ar';
+  useEffect(()=>{document.title=t.pageTitle;document.documentElement.lang=lang;document.documentElement.dir=rtl?'rtl':'ltr';},[lang,rtl,t.pageTitle]);
   useEffect(()=>{if(path==='/request'){setRequestName(demoPrefill?(rtl?'نورة':'Noura'):profile.name);setRequestEmail(demoPrefill?'':profile.email);setSelectedBanks(banks.filter(bank=>!inquiries.some(inquiry=>inquiry.bankId===bank.id)).map(bank=>bank.id));setRequestError('');setDemoPrefill(false);}},[path]);
   useEffect(()=>{if(!notice)return;const id=window.setTimeout(()=>setNotice(''),2600);return()=>window.clearTimeout(id);},[notice]);
   const bankById=(id:string)=>banks.find(b=>b.id===id)!;
@@ -147,7 +140,7 @@ function Workspace() {
   const printLetter=(id:string)=>{setPrintingId(id);window.setTimeout(()=>{window.print();setPrintingId(null);},120);};
   const startRequest=()=>{setDemoPrefill(false);setPath('/request');};
   const startDemo=()=>{setDemoPrefill(true);setNotice(t.demoNotice);setPath('/request');};
-  const Home=()=> <><PageHead eyebrow={t.eyebrow} title={t.headline} subtitle={`${t.homeSubtitle}. ${t.moneyMessage}.`}/>
+  const Home=()=> <><div className="home-heading"><img className="home-brand-symbol" src="/assets/dhukri-symbol-light-transparent.png" alt={rtl?'شعار ذُخري':'Dhukri brand symbol'}/><PageHead eyebrow={t.eyebrow} title={t.headline} subtitle={t.homeSubtitle}/></div>
     <section className="hero-panel"><div className="hero-copy"><h2>{t.welcome}</h2></div><div className="hero-cta" style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:8}}><button className="button" onClick={startRequest} data-testid="button-start-inquiry">{t.start} {rtl?<ArrowLeft size={16}/>:<ArrowRight size={16}/>}</button><button className="button secondary small" onClick={startDemo} data-testid="button-demo-noura">{t.demo}</button></div></section>
     <div className="steps">{t.steps.map((s,i)=><div className="step-card" key={s}><div className="step-no">0{i+1}</div><div><strong>{s}</strong><p>{t.stepText[i]}</p></div></div>)}</div>
     <div className="content-grid"><section className="card"><div className="card-head"><div><h2 className="card-title">{t.inquiries}</h2><p className="card-note">{inquiries.length?`${inquiries.length} · ${t.navBanks}`:t.noInquiryText}</p></div>{inquiries.length>0&&<Link href="/banks" className="text-link" data-testid="link-view-all">{t.viewAll}</Link>}</div>

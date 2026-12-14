@@ -1,0 +1,23 @@
+{
+  "name": "ذُخري | خيط يوصلك لحقّك",
+  "short_name": "ذُخري",
+  "description": "Dhukri helps people in Kuwait prepare bank inquiry requests and track replies.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f7f9",
+  "theme_color": "#0f1b33",
+  "icons": [
+    {
+      "src": "/assets/dhukri-icon-light-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/dhukri-icon-light-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

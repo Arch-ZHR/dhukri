@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Dhukri"
+description = "A bilingual Kuwait-focused app that helps people prepare bank account inquiry letters, track replies, and organize found-account next steps."
+version = "1.0.0"
+id = "artifacts/dhukri"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24118
+
+[services.development]
+run = "pnpm --filter @workspace/dhukri run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dhukri", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/dhukri/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24118"
+BASE_PATH = "/"

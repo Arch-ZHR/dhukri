@@ -1,6 +1,6 @@
-# [Project name]
+# Dhukri
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Dhukri helps people in Kuwait prepare inquiries about forgotten bank accounts, track each bank's reply, and organize safe follow-up steps.
 
 ## Run & Operate
 
@@ -22,23 +22,35 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/dhukri` — bilingual Arabic-first web app and visual system
+- `artifacts/api-server` — shared Express API service for future backend features
+- `lib/api-spec/openapi.yaml` — API contract source of truth
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- The first version keeps profile details, generated letters, and inquiry statuses in React state only; they are cleared on refresh or close.
+- The browser stores only the language preference in localStorage.
+- Letters are generated locally in Arabic and English and leave the Civil ID blank for handwriting.
+- Bank requests are never sent automatically; people use each bank's official channels.
+- The Express service remains available for future AI features; no AI or persistence endpoints are connected yet.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+People can prepare bilingual inquiry letters for banks listed by the Central Bank of Kuwait, track whether they sent each letter, record replies, and review a report with general claim-safety guidance.
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Free only: no payments or paid services.
+- Arabic-first with an English switch; every user-facing message must exist in both languages.
+- Do not use bank logos. Use bank names and simple colored initial badges.
+- Use a calm navy-and-gold private-bank visual direction with a subtle Sadu-inspired geometric accent.
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Never collect or store Civil ID numbers, bank account numbers, passwords, or PINs. Do not add fields that could invite them.
+- Keep the Civil ID field blank in letters so the user fills it by hand.
+- Do not promise an account exists or that funds can be recovered; Dhukri is not a bank or government service.
+- The planned next persistence step uses Supabase email login; do not persist user records before that work is requested.
 
 ## Pointers
 

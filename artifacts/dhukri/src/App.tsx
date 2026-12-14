@@ -39,10 +39,10 @@ const banks: Bank[] = [
 const copy = {
   ar: {
     navHome:'الرئيسية', navRequest:'طلب جديد', navBanks:'البنوك والردود', navReport:'الملخص',
-    lang:'English', eyebrow:'مساحة خاصة للاستفسارات المصرفية', welcome:'ابدأ بخطوة هادئة، وبنك واحد في كل مرة.',
-    welcomeSub:'ذُخري يساعدك على تجهيز استفسار واضح عن حساب قديم محتمل. أنت من يرسل الخطاب عبر القنوات الرسمية للبنك؛ نحن لا نتواصل مع البنوك ولا نبحث عن أموال.',
-    start:'جهّز استفسارك', steps:['أضف اسمك','اختر البنوك','أرسل وتابع'], stepText:['نستخدم الاسم والبريد الإلكتروني الاختياري فقط.','خطاب منفصل لكل بنك، مع خانة هوية فارغة للتعبئة اليدوية.','سجّل الإرسال والرد هنا، دون حفظ بيانات مصرفية.'],
-    inquiries:'استفساراتك', noInquiries:'لا توجد استفسارات بعد', noInquiryText:'ابدأ بإعداد خطاب لبنك ترغب في الاستفسار منه. لا حاجة لإدخال أي تفاصيل مالية.', newRequest:'إنشاء استفسار', viewAll:'عرض الكل',
+    lang:'English', eyebrow:'مساحة خاصة للاستفسارات المصرفية', headline:'وين راحت حساباتي؟', homeSubtitle:'اكتب بياناتك مرة وحدة، ونجهز لك طلب لكل بنك في الكويت', moneyMessage:'ما ننقل أي فلوس، ونجهز لك الطلبات وأنت ترسلها للبنوك عبر قنواتها الرسمية', welcome:'طلب واحد جاهز لكل بنك، وتتبع الردود بضغطة',
+    start:'ابدأ البحث', demo:'جرّب كـ نورة (تجربة)', demoNotice:'هذه تجربة باسم نورة؛ لم يُرسل أي طلب إلى أي بنك.',
+    steps:['اكتب بياناتك مرة وحدة','أرسل الطلبات الجاهزة وتابع الردود','شوف تقريرك وطالب بفلوسك'], stepText:['نستخدم الاسم والبريد الإلكتروني الاختياري فقط.','خطاب منفصل لكل بنك، مع خانة هوية فارغة للتعبئة اليدوية.','تابع رد كل بنك، ثم اتبع إجراءاته للمطالبة بأي أموال مستحقة.'],
+    inquiries:'طلباتك', noInquiries:'ما بديت للحين.', noInquiryText:'اكتب بياناتك مرة وحدة ونجهز طلب لكل بنك.', newRequest:'إنشاء طلب', viewAll:'عرض الكل',
     privacy:'خصوصيتك أولاً', privacyText:'لا نطلب رقم البطاقة المدنية أو رقم حساب أو كلمة مرور أو رقم سري. بياناتك تبقى مؤقتاً في هذه الجلسة، وتُمسح عند تحديث الصفحة أو إغلاقها.',
     profile:'ملفك', profileEmpty:'لم تضف اسمك بعد', localOnly:'محفوظ مؤقتاً في هذه الجلسة',
     requestTitle:'جهّز استفسارك', requestSubtitle:'أدخل الحد الأدنى من المعلومات، ثم اختر بنكاً أو أكثر لإعداد خطاب مستقل لكل بنك.',
@@ -59,10 +59,10 @@ const copy = {
   },
   en: {
     navHome:'Home', navRequest:'New inquiry', navBanks:'Banks & replies', navReport:'Summary',
-    lang:'العربية', eyebrow:'A private space for bank inquiries', welcome:'Take it one careful step at a time.',
-    welcomeSub:'Dhukri helps you prepare a clear inquiry about a possible old account. You send the letter through the bank’s official channels; we do not contact banks or search for money.',
-    start:'Prepare an inquiry', steps:['Add your name','Choose banks','Send and track'], stepText:['Only your name and optional email.','A separate letter for each bank, with a blank to fill by hand.','Record the send date and reply here, without banking details.'],
-    inquiries:'Your inquiries', noInquiries:'No inquiries yet', noInquiryText:'Start by preparing a letter for a bank. You do not need to enter any financial details.', newRequest:'Create an inquiry', viewAll:'View all',
+    lang:'العربية', eyebrow:'A private space for bank inquiries', headline:'What happened to my accounts?', homeSubtitle:'Enter your details once, and we prepare a request for every bank in Kuwait', moneyMessage:"We never move money. We prepare the requests, and you send them through each bank's official channels", welcome:'One ready request for every bank, and track every reply with one tap',
+    start:'Start my search', demo:'Try as Noura (demo)', demoNotice:'This is a sample form for Noura; no request has been sent to any bank.',
+    steps:['Enter your details once','Send the ready requests and track the replies','See your report and claim your money'], stepText:['We use only your name and optional email.','A separate request for every bank, with the ID field left blank for handwriting.','Track every reply, then follow the bank’s steps to claim any eligible money.'],
+    inquiries:'Your requests', noInquiries:'You haven’t started yet.', noInquiryText:'Enter your details once and we’ll prepare a request for every bank.', newRequest:'Create a request', viewAll:'View all',
     privacy:'Your privacy comes first', privacyText:'We never ask for a Civil ID, account number, password, or PIN. Your information stays temporarily in this session and is cleared if you refresh or close the page.',
     profile:'Your profile', profileEmpty:'Your name is not added yet', localOnly:'Held temporarily in this session',
     requestTitle:'Prepare an inquiry', requestSubtitle:'Enter only what is needed, then choose one or more banks to prepare a separate letter for each.',
@@ -128,11 +128,12 @@ function Workspace() {
   const [requestEmail,setRequestEmail]=useState('');
   const [selectedBanks,setSelectedBanks]=useState<string[]>([]);
   const [requestError,setRequestError]=useState('');
+  const [demoPrefill,setDemoPrefill]=useState(false);
   const [notice,setNotice]=useState('');
   const [printingId,setPrintingId]=useState<string|null>(null);
   const [path,setPath]=useLocation();
   const t=copy[lang], rtl=lang==='ar';
-  useEffect(()=>{if(path==='/request'){setRequestName(profile.name);setRequestEmail(profile.email);setSelectedBanks(banks.filter(bank=>!inquiries.some(inquiry=>inquiry.bankId===bank.id)).map(bank=>bank.id));setRequestError('');}},[path]);
+  useEffect(()=>{if(path==='/request'){setRequestName(demoPrefill?(rtl?'نورة':'Noura'):profile.name);setRequestEmail(demoPrefill?'':profile.email);setSelectedBanks(banks.filter(bank=>!inquiries.some(inquiry=>inquiry.bankId===bank.id)).map(bank=>bank.id));setRequestError('');setDemoPrefill(false);}},[path]);
   useEffect(()=>{if(!notice)return;const id=window.setTimeout(()=>setNotice(''),2600);return()=>window.clearTimeout(id);},[notice]);
   const bankById=(id:string)=>banks.find(b=>b.id===id)!;
   const statusLabel=(state:Reply)=>({pending:t.pending,found:t.found,none:t.none,more:t.more}[state]);
@@ -144,9 +145,10 @@ function Workspace() {
   const updateInquiry=(id:string,patch:Partial<Inquiry>)=>setInquiries(old=>old.map(item=>item.id===id?{...item,...patch}:item));
   const copyLetter=async(text:string)=>{try{await navigator.clipboard.writeText(text);setNotice(t.copied);}catch{setNotice(rtl?'تعذر النسخ. حدد الخطاب وانسخه يدوياً.':'Copy unavailable. Select and copy the letter manually.');}};
   const printLetter=(id:string)=>{setPrintingId(id);window.setTimeout(()=>{window.print();setPrintingId(null);},120);};
-  const startRequest=()=>setPath('/request');
-  const Home=()=> <><PageHead eyebrow={t.eyebrow} title={rtl?'رتّب استفسارات الحسابات القديمة، بخصوصية وهدوء.':'Organize old-account inquiries, privately and carefully.'} subtitle={t.welcomeSub}/>
-    <section className="hero-panel"><div className="hero-copy"><h2>{t.welcome}</h2><p>{t.welcomeSub}</p></div><div className="hero-cta"><button className="button" onClick={startRequest} data-testid="button-start-inquiry">{t.start} {rtl?<ArrowLeft size={16}/>:<ArrowRight size={16}/>}</button></div></section>
+  const startRequest=()=>{setDemoPrefill(false);setPath('/request');};
+  const startDemo=()=>{setDemoPrefill(true);setNotice(t.demoNotice);setPath('/request');};
+  const Home=()=> <><PageHead eyebrow={t.eyebrow} title={t.headline} subtitle={`${t.homeSubtitle}. ${t.moneyMessage}.`}/>
+    <section className="hero-panel"><div className="hero-copy"><h2>{t.welcome}</h2></div><div className="hero-cta" style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:8}}><button className="button" onClick={startRequest} data-testid="button-start-inquiry">{t.start} {rtl?<ArrowLeft size={16}/>:<ArrowRight size={16}/>}</button><button className="button secondary small" onClick={startDemo} data-testid="button-demo-noura">{t.demo}</button></div></section>
     <div className="steps">{t.steps.map((s,i)=><div className="step-card" key={s}><div className="step-no">0{i+1}</div><div><strong>{s}</strong><p>{t.stepText[i]}</p></div></div>)}</div>
     <div className="content-grid"><section className="card"><div className="card-head"><div><h2 className="card-title">{t.inquiries}</h2><p className="card-note">{inquiries.length?`${inquiries.length} · ${t.navBanks}`:t.noInquiryText}</p></div>{inquiries.length>0&&<Link href="/banks" className="text-link" data-testid="link-view-all">{t.viewAll}</Link>}</div>
       {!inquiries.length?<div className="empty-state"><div className="empty-symbol"><FileText size={20}/></div><strong>{t.noInquiries}</strong><p>{t.noInquiryText}</p><button className="button small" onClick={startRequest} data-testid="button-empty-create">{t.newRequest}</button></div>:

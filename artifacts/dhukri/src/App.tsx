@@ -39,7 +39,7 @@ const banks: Bank[] = [
 
 const copy = {
   ar: {
-    navHome:'الرئيسية', navRequest:'طلب جديد', navBanks:'البنوك والردود', navReport:'الملخص',
+    navRequest:'طلبي', navBanks:'المتابعة', navReport:'التقرير', waitingCountLabel:'بنوك بانتظار الرد',
     lang:'English', pageTitle:'ذُخري | خيط يوصلك لحقّك', eyebrow:'حوالي ٩٠ مليون دينار منسية في بنوك الكويت', headline:'وين راحت حساباتي؟', homeSubtitle:'اكتب بياناتك مرة وحدة، ونجهز لك طلب لكل بنك في الكويت.', moneyMessage:'ما ننقل أي فلوس، ونجهز لك الطلبات وأنت ترسلها للبنوك عبر قنواتها الرسمية', welcome:'طلب واحد جاهز لكل بنك، وتتبع الردود بضغطة',
     start:'ابدأ البحث', demo:'جرّب كـ نورة (تجربة)', demoNotice:'هذه تجربة باسم نورة؛ لم يُرسل أي طلب إلى أي بنك.',
     trustMade:'مصمم في الكويت', trustPasswords:'بدون كلمات مرور', trustMoney:'ما ننقل أي فلوس',
@@ -64,7 +64,7 @@ const copy = {
     letterSubject:'الموضوع: طلب التحقق من حساب مصرفي قديم محتمل', letterGreeting:'السادة / فريق خدمة العملاء المحترمين،', letterBody:'أرجو مساعدتي في التحقق مما إذا كان لديكم حساب مصرفي قديم مسجل باسمي، أو حساب سبق أن فُتح باسمي.', letterIdentity:'الرقم المدني: ____________________________________ (يُستكمل بخط اليد)', letterRequest:'يرجى إرشادي إلى إجراءات التحقق والمستندات المطلوبة عبر قنواتكم الرسمية. لن أرسل أي بيانات أو مستندات حساسة ما لم تطلبها الجهة المختصة بطريقة آمنة.', letterThanks:'وتفضلوا بقبول فائق الاحترام،', letterName:'الاسم:', letterContact:'البريد الإلكتروني (اختياري):', letterDate:'التاريخ:', letterChildBy:'قد يكون الحساب قد فُتح لي في طفولتي من قبل', letterSelfContext:'قد أكون فتحت الحساب بنفسي', letterUnsureContext:'قد يكون الحساب قد فُتح لي، لكنني غير متأكد ممن فتحه', letterAround:'تقريباً في', letterYearOnlyLead:'قد يكون الحساب قد فُتح تقريباً في', relationshipSentenceLabels:{father:'والدي',mother:'والدتي',grandfather:'جدي',grandmother:'جدتي',relative:'أحد أقاربي'}, back:'رجوع', reportCta:'عرض الملخص', notFoundTitle:'الصفحة غير موجودة', notFoundText:'لم نتمكن من العثور على هذه الصفحة.',
   },
   en: {
-    navHome:'Home', navRequest:'New request', navBanks:'Banks & replies', navReport:'Summary',
+    navRequest:'My request', navBanks:'Tracker', navReport:'Report', waitingCountLabel:'banks waiting for a reply',
     lang:'العربية', pageTitle:"Dhukri | The thread back to what's yours", eyebrow:'About KD 90 million sits forgotten in Kuwaiti banks', headline:'What happened to my accounts?', homeSubtitle:'Enter your details once, and we prepare a request for every bank in Kuwait.', moneyMessage:"We never move money. We prepare the requests, and you send them through each bank's official channels", welcome:'One ready request for every bank, and track every reply with one tap',
     start:'Start my search', demo:'Try as Noura (demo)', demoNotice:'This is a sample form for Noura; no request has been sent to any bank.',
     trustMade:'Made in Kuwait', trustPasswords:'No passwords', trustMoney:'We never move money',
@@ -91,7 +91,7 @@ const copy = {
 };
 
 function Logo({ lang }: { lang: Lang }) {
-  return <Link href="/" className="brand" data-testid="link-brand-home" aria-label={lang === 'ar' ? 'الصفحة الرئيسية لذُخري' : 'Dhukri home'}>
+  return <Link href="/" className="brand" data-testid="link-brand-home" aria-label={lang === 'ar' ? 'شاشة البداية لذُخري' : 'Dhukri start screen'}>
     <img className="brand-logo" src="/assets/dhukri-logo-horizontal-dark-transparent.png" alt={lang === 'ar' ? 'ذُخري' : 'Dhukri'} />
   </Link>;
 }
@@ -103,14 +103,20 @@ function Sadu() {
   </svg></div>;
 }
 
-function Shell({ lang, setLang, hasStarted, children }: { lang:Lang; setLang:(v:Lang)=>void; hasStarted:boolean; children:ReactNode }) {
+function Shell({ lang, setLang, hasStarted, waitingCount, notice, children }: { lang:Lang; setLang:(v:Lang)=>void; hasStarted:boolean; waitingCount:number; notice:string; children:ReactNode }) {
   const t=copy[lang], [path] = useLocation();
-  const nav=[['/',t.navHome],['/request',t.navRequest],['/banks',t.navBanks],['/report',t.navReport]];
-  return <div className="app-shell" dir={lang==='ar'?'rtl':'ltr'} lang={lang}>
+  const nav=[
+    {href:'/request',label:t.navRequest,icon:<Clipboard size={19}/>},
+    {href:'/banks',label:t.navBanks,icon:<Banknote size={19}/>},
+    {href:'/report',label:t.navReport,icon:<FileText size={19}/>}
+  ];
+  const showNavigation=hasStarted&&path!=='/';
+  return <div className={`app-shell ${showNavigation?'has-mobile-nav':''}`} dir={lang==='ar'?'rtl':'ltr'} lang={lang}>
     <header className="site-header"><div className="header-inner">
       <div className="header-top"><Logo lang={lang}/><div className="header-tools"><button className="lang-switch" onClick={()=>setLang(lang==='ar'?'en':'ar')} data-testid="button-language">{t.lang}</button></div></div>
-      {hasStarted&&path!=='/'&&<nav className="nav" aria-label={lang==='ar'?'التنقل الرئيسي':'Main navigation'}>{nav.map(([href,label])=><Link key={href} href={href} className={`nav-link ${path===href?'active':''}`} data-testid={`link-nav-${href.slice(1)||'home'}`}>{label}</Link>)}</nav>}
+      {showNavigation&&<nav className="nav mobile-bottom-nav" aria-label={lang==='ar'?'التنقل الرئيسي':'Main navigation'}>{nav.map(({href,label,icon})=><Link key={href} href={href} className={`nav-link ${path===href?'active':''}`} aria-label={href==='/banks'&&waitingCount>0?`${label}, ${waitingCount} ${t.waitingCountLabel}`:label} data-testid={`link-nav-${href.slice(1)}`}><span className="nav-icon" aria-hidden="true">{icon}{href==='/banks'&&waitingCount>0&&<span className="nav-badge">{waitingCount}</span>}</span><span>{label}</span></Link>)}</nav>}
     </div><Sadu/></header>
+    {notice&&<div className="toast-message" role="status" aria-live="polite" data-testid="status-toast">{notice}</div>}
     <main className="main">{children}</main>
     <Sadu/><footer className="site-footer"><div className="footer-inner"><div className="footer-brand-block"><span className="footer-brand">ذُخري · DHUKRI</span><div className="footer-tagline">{t.footer}</div><div className="footer-links"><Link href="/how-it-works" data-testid="link-footer-how">{t.footerHow}</Link><Link href="/privacy" data-testid="link-footer-privacy">{t.footerPrivacy}</Link></div><div className="footer-competition">{t.competitionLine}</div></div><div className="footer-disclaimer">{t.footerNote} {t.moneyMessage}</div></div></footer>
   </div>;
@@ -138,11 +144,17 @@ function Workspace() {
   const [notice,setNotice]=useState('');
   const [printingId,setPrintingId]=useState<string|null>(null);
   const [openLetterId,setOpenLetterId]=useState<string|null>(null);
+  const noticeTimerRef=useRef<number|null>(null);
   const nameInputRef=useRef<HTMLInputElement>(null);
   const emailInputRef=useRef<HTMLInputElement>(null);
   const banksSectionRef=useRef<HTMLDivElement>(null);
   const [path,setPath]=useLocation();
   const t=copy[lang], rtl=lang==='ar';
+  const showNotice=(message:string)=>{
+    setNotice(message);
+    if(noticeTimerRef.current!==null)window.clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current=window.setTimeout(()=>{setNotice('');noticeTimerRef.current=null;},3000);
+  };
   useEffect(()=>{document.title=t.pageTitle;document.documentElement.lang=lang;document.documentElement.dir=rtl?'rtl':'ltr';},[lang,rtl,t.pageTitle]);
   useEffect(()=>{window.scrollTo(0,0);},[path]);
   useEffect(()=>{
@@ -150,7 +162,7 @@ function Workspace() {
     if(invalidTarget){invalidTarget.scrollIntoView({behavior:'smooth',block:'center'});invalidTarget.focus({preventScroll:true});}
   },[formErrors]);
   useEffect(()=>{if(path==='/request'){setRequestName(demoPrefill?(rtl?'نورة':'Noura'):profile.name);setRequestEmail(demoPrefill?'':profile.email);setRequestOpenedBy(demoPrefill?'':profile.openedBy);setRequestYearRange(demoPrefill?'':profile.yearRange);setRequestLanguage(null);setSelectedBanks(banks.filter(bank=>!inquiries.some(inquiry=>inquiry.bankId===bank.id)).map(bank=>bank.id));setFormErrors({});setDemoPrefill(false);}},[path]);
-  useEffect(()=>{if(!notice)return;const id=window.setTimeout(()=>setNotice(''),2600);return()=>window.clearTimeout(id);},[notice]);
+  useEffect(()=>()=>{if(noticeTimerRef.current!==null)window.clearTimeout(noticeTimerRef.current);},[]);
   const bankById=(id:string)=>banks.find(b=>b.id===id)!;
   const statusLabel=(state:Reply)=>({pending:t.pending,found:t.found,none:t.none,more:t.more}[state]);
   const makeLetter=(bank:Bank,p:Profile)=>{
@@ -188,7 +200,7 @@ function Workspace() {
     return lines.join('\n');
   };
   const updateInquiry=(id:string,patch:Partial<Inquiry>)=>setInquiries(old=>old.map(item=>item.id===id?{...item,...patch}:item));
-  const copyLetter=async(text:string)=>{try{await navigator.clipboard.writeText(text);setNotice(t.copied);}catch{setNotice(rtl?'تعذر النسخ. حدد الخطاب وانسخه يدوياً.':'Copy unavailable. Select and copy the letter manually.');}};
+  const copyLetter=async(text:string)=>{try{await navigator.clipboard.writeText(text);showNotice(t.copied);}catch{showNotice(rtl?'تعذر النسخ. حدد الخطاب وانسخه يدوياً.':'Copy unavailable. Select and copy the letter manually.');}};
   const printLetter=(id:string)=>{setPrintingId(id);window.setTimeout(()=>{window.print();setPrintingId(null);},120);};
   const downloadAllLetters=()=>{
     const content=inquiries.map(item=>`${item.letterLanguage==='ar'?bankById(item.bankId).ar:bankById(item.bankId).en}\n${item.letter}`).join('\n\n----------------------------------------\n\n');
@@ -203,7 +215,7 @@ function Workspace() {
     return {label:statusLabel(item.reply),kind:item.reply};
   };
   const startRequest=()=>{setDemoPrefill(false);setPath('/request');};
-  const startDemo=()=>{setDemoPrefill(true);setNotice(t.demoNotice);setPath('/request');};
+  const startDemo=()=>{setDemoPrefill(true);showNotice(t.demoNotice);setPath('/request');};
   const Home=()=> <><div className="home-heading"><img className="home-brand-symbol" src="/assets/dhukri-symbol-light-transparent.png" alt={rtl?'شعار ذُخري':'Dhukri brand symbol'}/><PageHead eyebrow={t.eyebrow} title={t.headline} subtitle={t.homeSubtitle}/></div>
     <section className="hero-panel"><div className="hero-copy"><h2>{t.welcome}</h2></div><div className="hero-cta"><button className="button" onClick={startRequest} data-testid="button-start-inquiry">{t.start} {rtl?<ArrowLeft size={16}/>:<ArrowRight size={16}/>}</button><button className="button secondary small" onClick={startDemo} data-testid="button-demo-noura">{t.demo}</button><div className="hero-trust-strip" aria-label={rtl?'معلومات الثقة':'Trust information'}><span className="hero-trust-item"><MapPin size={13}/>{t.trustMade}</span><span className="hero-trust-item"><LockKeyhole size={13}/>{t.trustPasswords}</span><span className="hero-trust-item"><Banknote size={13}/>{t.trustMoney}</span></div></div></section>
     <div className="steps">{t.steps.map((s,i)=><div className="step-card" key={s}><div className="step-no">0{i+1}</div><div><strong>{s}</strong><p>{t.stepText[i]}</p></div></div>)}</div>
@@ -234,7 +246,7 @@ function Workspace() {
       setProfile(p);
       const fresh=selectedBanks.filter(id=>availableBanks.some(bank=>bank.id===id)).map(bankId=>({id:`req-${bankId}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,bankId,letter:makeLetter(bankById(bankId),p),letterLanguage:selectedLetterLanguage,sent:false,reply:'pending' as Reply}));
       setInquiries(old=>[...old,...fresh]);
-      setNotice(t.saved);setPath('/banks');
+      showNotice(t.saved);setPath('/banks');
     };
     return <><PageHead eyebrow={t.navRequest} title={t.requestTitle} subtitle={t.requestSubtitle}/><form className="card form-card" onSubmit={submit} noValidate>
       <div className="card-head"><div><h2 className="card-title">{t.details}</h2><p className="card-note">{t.nameHelp}</p></div><LockKeyhole size={19} color="#a17e40"/></div>
@@ -273,14 +285,14 @@ function Workspace() {
         <div className="bank-actions">
           <button className="button secondary small" onClick={()=>setOpenLetterId(isOpen?null:q.id)} aria-expanded={isOpen} data-testid={`button-view-letter-${q.id}`}>{isOpen?t.hideLetter:t.viewLetter}</button>
           <button className="button secondary small" onClick={()=>void copyLetter(q.letter)} data-testid={`button-copy-letter-${q.id}`}><Clipboard size={14}/>{t.copy}</button>
-          {!q.sent&&<button className="button small" onClick={()=>{updateInquiry(q.id,{sent:true});setNotice(t.sentToast);}} data-testid={`button-mark-sent-${q.id}`}><Check size={14}/>{t.markSent}</button>}
+          {!q.sent&&<button className="button small" onClick={()=>{updateInquiry(q.id,{sent:true});showNotice(t.sentToast);}} data-testid={`button-mark-sent-${q.id}`}><Check size={14}/>{t.markSent}</button>}
         </div>
         {isOpen&&<div className="bank-letter-panel">
           <p className="card-note">{t.letterHint}</p>
           <div className="letter-paper" dir={q.letterLanguage==='ar'?'rtl':'ltr'} lang={q.letterLanguage} data-testid={`text-letter-${q.id}`}>{q.letter}</div>
           <div className="letter-toolbar"><button className="button secondary small" onClick={()=>printLetter(q.id)} data-testid={`button-print-letter-${q.id}`}><Printer size={14}/>{t.print}</button></div>
         </div>}
-        {q.sent&&<div className="reply-actions"><span className="reply-label">{t.replyLabel}</span><div className="reply-choices">{replyOptions.map(reply=><button key={reply} type="button" className={`reply-choice ${reply} ${q.reply===reply?'active':''}`} aria-pressed={q.reply===reply} onClick={()=>{updateInquiry(q.id,{reply});setNotice(t.updated);}} data-testid={`button-reply-${q.id}-${reply}`}>{t[reply]}</button>)}</div></div>}
+        {q.sent&&<div className="reply-actions"><span className="reply-label">{t.replyLabel}</span><div className="reply-choices">{replyOptions.map(reply=><button key={reply} type="button" className={`reply-choice ${reply} ${q.reply===reply?'active':''}`} aria-pressed={q.reply===reply} onClick={()=>{updateInquiry(q.id,{reply});showNotice(t.updated);}} data-testid={`button-reply-${q.id}-${reply}`}>{t[reply]}</button>)}</div></div>}
       </article>;})}
       <div className="notice info"><Info size={17} style={{flexShrink:0}}/><div><strong>{t.privacy}</strong><p>{t.privacyText} {t.letterHint}</p></div></div></div>}
     </>;
@@ -306,10 +318,10 @@ function Workspace() {
   };
   const HowItWorksPage=()=> <><PageHead eyebrow={t.footerHow} title={t.howTitle} subtitle={t.howSubtitle}/><div className="card"><ol className="guidance-list">{t.howSteps.map(step=><li key={step}>{step}</li>)}</ol><div className="notice" style={{marginTop:20}}><ShieldCheck size={18} style={{flexShrink:0}}/><div><strong>{t.safety}</strong><p>{t.moneyMessage}</p></div></div></div></>;
   const PrivacyPage=()=> <><PageHead eyebrow={t.footerPrivacy} title={t.privacyPageTitle} subtitle={t.privacyPageSubtitle}/><div className="card"><ul className="guidance-list">{t.privacyPoints.map(point=><li key={point}>{point}</li>)}</ul></div></>;
-  const LocalizedNotFound=()=> <div className="card empty-state"><div className="empty-symbol"><Info size={20}/></div><strong>{t.notFoundTitle}</strong><p>{t.notFoundText}</p><Link className="button small" href="/" data-testid="link-not-found-home">{t.navHome}</Link></div>;
-  return <><ErrorBoundary resetKey={path}><Shell lang={lang} setLang={setLang} hasStarted={inquiries.length>0}><Switch>
+  const LocalizedNotFound=()=> <div className="card empty-state"><div className="empty-symbol"><Info size={20}/></div><strong>{t.notFoundTitle}</strong><p>{t.notFoundText}</p><Link className="button small" href="/" data-testid="link-not-found-start">{t.start}</Link></div>;
+  return <><ErrorBoundary resetKey={path}><Shell lang={lang} setLang={setLang} hasStarted={inquiries.length>0} waitingCount={inquiries.filter(item=>item.sent&&item.reply==='pending').length} notice={notice}><Switch>
       <Route path="/" component={Home}/><Route path="/request" component={Request}/><Route path="/banks" component={BanksPage}/><Route path="/report" component={Report}/><Route path="/how-it-works" component={HowItWorksPage}/><Route path="/privacy" component={PrivacyPage}/><Route component={LocalizedNotFound}/>
-    </Switch></Shell></ErrorBoundary>{notice&&<div className="toast-message" role="status" data-testid="status-toast">{notice}</div>}</>;
+    </Switch></Shell></ErrorBoundary></>;
 }
 
 function App() {

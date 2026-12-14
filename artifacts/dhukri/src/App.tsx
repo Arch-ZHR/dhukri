@@ -103,18 +103,18 @@ function Sadu() {
   </svg></div>;
 }
 
-function Shell({ lang, setLang, hasStarted, waitingCount, notice, children }: { lang:Lang; setLang:(v:Lang)=>void; hasStarted:boolean; waitingCount:number; notice:string; children:ReactNode }) {
+function Shell({ lang, setLang, waitingCount, notice, children }: { lang:Lang; setLang:(v:Lang)=>void; waitingCount:number; notice:string; children:ReactNode }) {
   const t=copy[lang], [path] = useLocation();
   const nav=[
     {href:'/request',label:t.navRequest,icon:<Clipboard size={19}/>},
     {href:'/banks',label:t.navBanks,icon:<Banknote size={19}/>},
     {href:'/report',label:t.navReport,icon:<FileText size={19}/>}
   ];
-  const showNavigation=hasStarted&&path!=='/';
+  const showNavigation=path!=='/';
   return <div className={`app-shell ${showNavigation?'has-mobile-nav':''}`} dir={lang==='ar'?'rtl':'ltr'} lang={lang}>
     <header className="site-header"><div className="header-inner">
       <div className="header-top"><Logo lang={lang}/><div className="header-tools"><button className="lang-switch" onClick={()=>setLang(lang==='ar'?'en':'ar')} data-testid="button-language">{t.lang}</button></div></div>
-      {showNavigation&&<nav className="nav mobile-bottom-nav" aria-label={lang==='ar'?'التنقل الرئيسي':'Main navigation'}>{nav.map(({href,label,icon})=><Link key={href} href={href} className={`nav-link ${path===href?'active':''}`} aria-label={href==='/banks'&&waitingCount>0?`${label}, ${waitingCount} ${t.waitingCountLabel}`:label} data-testid={`link-nav-${href.slice(1)}`}><span className="nav-icon" aria-hidden="true">{icon}{href==='/banks'&&waitingCount>0&&<span className="nav-badge">{waitingCount}</span>}</span><span>{label}</span></Link>)}</nav>}
+      {showNavigation&&<nav className="nav mobile-bottom-nav" aria-label={lang==='ar'?'التنقل الرئيسي':'Main navigation'}>{nav.map(({href,label,icon})=><Link key={href} href={href} className={`nav-link ${path===href?'active':''}`} aria-current={path===href?'page':undefined} aria-label={href==='/banks'&&waitingCount>0?`${label}, ${waitingCount} ${t.waitingCountLabel}`:label} data-testid={`link-nav-${href.slice(1)}`}><span className="nav-icon" aria-hidden="true">{icon}{href==='/banks'&&waitingCount>0&&<span className="nav-badge nav-badge-icon">{waitingCount}</span>}</span><span className="nav-label">{label}</span>{href==='/banks'&&waitingCount>0&&<span className="nav-badge nav-badge-tab" aria-hidden="true">{waitingCount}</span>}</Link>)}</nav>}
     </div><Sadu/></header>
     {notice&&<div className="toast-message" role="status" aria-live="polite" data-testid="status-toast">{notice}</div>}
     <main className="main">{children}</main>
@@ -279,7 +279,7 @@ function Workspace() {
         <div className="bank-summary-top"><strong className="bank-summary-text">{sentCount} {t.of} {banks.length} {t.sentSummary} · {repliedCount} {t.repliedSummary}</strong>{inquiries.length>0&&<button className="button secondary" onClick={downloadAllLetters} data-testid="button-download-all"><Download size={16}/>{t.downloadAll}</button>}</div>
         <div className="progress-track" role="progressbar" aria-label={t.sentSummary} aria-valuemin={0} aria-valuemax={banks.length} aria-valuenow={sentCount}><div className="progress-fill" style={{width:`${(sentCount/banks.length)*100}%`}}/></div>
       </section>
-      {inquiries.length===0?<div className="card"><div className="empty-state"><div className="empty-symbol"><FileText size={20}/></div><strong>{t.noBanks}</strong><p>{t.noBanksText}</p><button className="button" onClick={startRequest} data-testid="button-banks-create">{t.newRequest}</button></div></div>:
+      {inquiries.length===0?<div className="card"><div className="empty-state"><div className="empty-symbol"><FileText size={20}/></div><strong>{t.noBanks}</strong><p>{t.noBanksText}</p><button className="button" onClick={startRequest} data-testid="button-banks-create">{t.navRequest}</button></div></div>:
       <div className="bank-request-list">{inquiries.map(q=>{const bank=bankById(q.bankId),status=statusFor(q),isOpen=openLetterId===q.id;return <article className={`card bank-request-card print-target ${printingId===q.id?'is-printing':''}`} key={q.id} data-testid={`card-bank-inquiry-${q.id}`}>
         <div className="bank-request-summary"><BankBadge bank={bank}/><div className="bank-meta"><div className="bank-name">{rtl?bank.ar:bank.en}</div></div><span className={`status-pill ${status.kind}`}>{status.label}</span></div>
         <div className="bank-actions">
@@ -310,7 +310,7 @@ function Workspace() {
             ? <p className="card-note">{t.foundListEmpty}</p>
             : inquiries.filter(q=>q.reply==='found').map(q=>{const bank=bankById(q.bankId);return <div className="bank-row" key={q.id} data-testid={`row-found-account-${q.id}`}><BankBadge bank={bank}/><span className="bank-name">{rtl?bank.ar:bank.en}</span><span className="status-pill found">{t.found}</span></div>;})}
         </div>
-        {inquiries.length===0&&<div className="empty-state" style={{marginTop:16}}><strong>{t.noInquiries}</strong><p>{t.noInquiryText}</p><button className="button small" onClick={startRequest} data-testid="button-report-create">{t.newRequest}</button></div>}
+        {inquiries.length===0&&<div className="empty-state" style={{marginTop:16}}><strong>{t.noInquiries}</strong><p>{t.noInquiryText}</p><button className="button small" onClick={startRequest} data-testid="button-report-create">{t.navRequest}</button></div>}
       </section><aside><div className="card"><div className="empty-symbol"><Sparkles size={18}/></div><h2 className="card-title">{t.nextTitle}</h2><p className="card-note" style={{lineHeight:1.7}}>{t.nextText}</p><ol className="guidance-list">{t.nextSteps.map(item=><li key={item}>{item}</li>)}</ol></div>
         <div className="notice" style={{marginTop:15}}><ShieldCheck size={18} style={{flexShrink:0}}/><div><strong>{t.safety}</strong><p>{t.safetyText}</p></div></div>
       </aside></div>
@@ -319,7 +319,7 @@ function Workspace() {
   const HowItWorksPage=()=> <><PageHead eyebrow={t.footerHow} title={t.howTitle} subtitle={t.howSubtitle}/><div className="card"><ol className="guidance-list">{t.howSteps.map(step=><li key={step}>{step}</li>)}</ol><div className="notice" style={{marginTop:20}}><ShieldCheck size={18} style={{flexShrink:0}}/><div><strong>{t.safety}</strong><p>{t.moneyMessage}</p></div></div></div></>;
   const PrivacyPage=()=> <><PageHead eyebrow={t.footerPrivacy} title={t.privacyPageTitle} subtitle={t.privacyPageSubtitle}/><div className="card"><ul className="guidance-list">{t.privacyPoints.map(point=><li key={point}>{point}</li>)}</ul></div></>;
   const LocalizedNotFound=()=> <div className="card empty-state"><div className="empty-symbol"><Info size={20}/></div><strong>{t.notFoundTitle}</strong><p>{t.notFoundText}</p><Link className="button small" href="/" data-testid="link-not-found-start">{t.start}</Link></div>;
-  return <><ErrorBoundary resetKey={path}><Shell lang={lang} setLang={setLang} hasStarted={inquiries.length>0} waitingCount={inquiries.filter(item=>item.sent&&item.reply==='pending').length} notice={notice}><Switch>
+  return <><ErrorBoundary resetKey={path}><Shell lang={lang} setLang={setLang} waitingCount={inquiries.filter(item=>item.sent&&item.reply==='pending').length} notice={notice}><Switch>
       <Route path="/" component={Home}/><Route path="/request" component={Request}/><Route path="/banks" component={BanksPage}/><Route path="/report" component={Report}/><Route path="/how-it-works" component={HowItWorksPage}/><Route path="/privacy" component={PrivacyPage}/><Route component={LocalizedNotFound}/>
     </Switch></Shell></ErrorBoundary></>;
 }

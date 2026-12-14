@@ -11,7 +11,7 @@ type Reply = 'pending' | 'found' | 'none' | 'more';
 type OpenedBy = 'father' | 'mother' | 'grandfather' | 'grandmother' | 'relative' | 'myself' | 'unsure';
 type Bank = { id: string; en: string; ar: string; initial: string; color: string; tint: string };
 type Inquiry = { id: string; bankId: string; letter: string; letterLanguage: Lang; sent: boolean; reply: Reply };
-type Profile = { name: string; email: string; openedBy: OpenedBy | ''; yearRange: string; letterLanguage: Lang };
+type Profile = { name: string; email: string; openedBy: OpenedBy | ''; yearFrom: string; yearTo: string; letterLanguage: Lang };
 
 const queryClient = new QueryClient();
 const banks: Bank[] = [
@@ -36,6 +36,7 @@ const banks: Bank[] = [
   { id:'rajhi', en:'Al Rajhi Bank — Kuwait Branch', ar:'مصرف الراجحي — فرع الكويت', initial:'R', color:'#517a67', tint:'#edf3ef' },
   { id:'icbc', en:'Industrial and Commercial Bank of China — Kuwait Branch', ar:'البنك الصناعي والتجاري الصيني — فرع الكويت', initial:'I', color:'#a14e4c', tint:'#f7eded' },
 ];
+const yearOptions=Array.from({length:new Date().getFullYear()-1979},(_,index)=>String(1980+index));
 
 const copy = {
   ar: {
@@ -49,7 +50,7 @@ const copy = {
     profile:'ملفك', profileEmpty:'لم تضف اسمك بعد', localOnly:'محفوظ مؤقتاً في هذه الجلسة',
     requestTitle:'جهّز طلبك', requestSubtitle:'أدخل الحد الأدنى من المعلومات، ثم اختر بنكاً أو أكثر لإعداد خطاب مستقل لكل بنك.',
     details:'بياناتك الأساسية', nameLabel:'الاسم الكامل', namePlaceholder:'كما تود أن يظهر في الخطاب', emailLabel:'البريد الإلكتروني (اختياري)', emailPlaceholder:'name@example.com', nameHelp:'لا تدخل أي رقم هوية أو بيانات حساب أو كلمة مرور.', bankTitle:'اختر البنوك', bankHelp:'القائمة تضم ١٠ بنوك محلية و١٠ فروع لبنوك أجنبية مدرجة لدى بنك الكويت المركزي. ترسل كل خطاب بنفسك عبر القنوات الرسمية للبنك.', selected:'بنوك مختارة', generate:'إنشاء الخطابات', saveProfile:'احفظ وتابع', nameRequired:'يرجى إدخال الاسم الكامل.', emailInvalid:'يرجى إدخال بريد إلكتروني صحيح أو تركه فارغاً.', bankRequired:'اختر بنكاً واحداً على الأقل.',
-    saved:'تم تجهيز طلباتك. أرسل كل خطاب بنفسك عبر القنوات الرسمية للبنك.', openedByLabel:'من المحتمل أنه فتح لك الحساب؟', openedByPlaceholder:'اختر إجابة (اختياري)', openedByOptions:{father:'الأب',mother:'الأم',grandfather:'الجد',grandmother:'الجدة',relative:'قريب آخر',myself:'أنا',unsure:'غير متأكد'}, yearRangeLabel:'تقريباً متى؟ (اختياري)', yearRangePlaceholder:'مثال: 2000 إلى 2010', letterLanguageLabel:'لغة الخطاب', arabicOption:'العربية', englishOption:'الإنجليزية',
+    saved:'تم تجهيز طلباتك. أرسل كل خطاب بنفسك عبر القنوات الرسمية للبنك.', openedByLabel:'من المحتمل أنه فتح لك الحساب؟', openedByPlaceholder:'اختر إجابة (اختياري)', openedByOptions:{father:'الأب',mother:'الأم',grandfather:'الجد',grandmother:'الجدة',relative:'قريب آخر',myself:'أنا',unsure:'غير متأكد'}, yearRangeLabel:'تقريباً متى؟ (اختياري)', yearFromLabel:'من', yearToLabel:'إلى', yearSelectPlaceholder:'اختر سنة', letterLanguageLabel:'لغة الخطاب', arabicOption:'العربية', englishOption:'الإنجليزية',
     localBanksLabel:'البنوك المحلية (10)', foreignBanksLabel:'فروع البنوك الأجنبية (10)', selectAllBanks:'تحديد الكل', clearAllBanks:'إلغاء التحديد', alreadyPrepared:'تم إعداد طلب لهذا البنك مسبقاً',
     banksTitle:'البنوك والردود', banksSubtitle:'تابع طلباتك وسجّل حالة الإرسال والرد من كل بنك.',
     noBanks:'لا توجد طلبات للمتابعة', noBanksText:'أنشئ طلباً لكل بنك تود مراسلته.', letter:'الخطاب الجاهز', copy:'نسخ', copied:'تم نسخ الخطاب', print:'طباعة', markSent:'تحديد كمرسل', sentToast:'تم تسجيل الإرسال', notSent:'لم يُرسل بعد', sentWaiting:'أُرسل، بانتظار الرد', replyLabel:'اختر رد البنك', pending:'بانتظار الرد', found:'تم العثور على حساب محتمل', none:'لا يوجد حساب', more:'معلومات إضافية مطلوبة', updated:'تم تحديث الحالة', letterHint:'أكمل خانة الرقم المدني بخط اليد قبل الإرسال. تحقق من متطلبات البنك وقناته الرسمية.', viewLetter:'عرض الخطاب', hideLetter:'إخفاء الخطاب', downloadAll:'تنزيل كل الخطابات', sentSummary:'تم إرسالها', repliedSummary:'تم الرد عليها', of:'من',
@@ -74,7 +75,7 @@ const copy = {
     profile:'Your profile', profileEmpty:'Your name is not added yet', localOnly:'Held temporarily in this session',
     requestTitle:'Prepare your request', requestSubtitle:'Enter only what is needed, then choose one or more banks to prepare a separate letter for each.',
     details:'Your basic details', nameLabel:'Full name', namePlaceholder:'As you want it to appear on the letter', emailLabel:'Email (optional)', emailPlaceholder:'name@example.com', nameHelp:'Do not enter an ID number, account details, or password.', bankTitle:'Choose banks', bankHelp:"This list includes 10 local banks and 10 foreign bank branches listed by the Central Bank of Kuwait. You send each letter yourself through the bank's official channels.", selected:'banks selected', generate:'Prepare letters', saveProfile:'Save and continue', nameRequired:'Enter your full name.', emailInvalid:'Enter a valid email address or leave it blank.', bankRequired:'Select at least one bank.',
-    saved:'Your requests are ready. You send each letter yourself through the bank’s official channels.', openedByLabel:'Who might have opened an account for you?', openedByPlaceholder:'Choose an option (optional)', openedByOptions:{father:'Father',mother:'Mother',grandfather:'Grandfather',grandmother:'Grandmother',relative:'Another relative',myself:'Myself',unsure:'Not sure'}, yearRangeLabel:'Roughly when? (optional)', yearRangePlaceholder:'Example: 2000 to 2010', letterLanguageLabel:'Letter language', arabicOption:'Arabic', englishOption:'English',
+    saved:'Your requests are ready. You send each letter yourself through the bank’s official channels.', openedByLabel:'Who might have opened an account for you?', openedByPlaceholder:'Choose an option (optional)', openedByOptions:{father:'Father',mother:'Mother',grandfather:'Grandfather',grandmother:'Grandmother',relative:'Another relative',myself:'Myself',unsure:'Not sure'}, yearRangeLabel:'Roughly when? (optional)', yearFromLabel:'From', yearToLabel:'To', yearSelectPlaceholder:'Select year', letterLanguageLabel:'Letter language', arabicOption:'Arabic', englishOption:'English',
     localBanksLabel:'Local banks (10)', foreignBanksLabel:'Foreign bank branches (10)', selectAllBanks:'Select all', clearAllBanks:'Clear all', alreadyPrepared:'A request is already prepared for this bank',
     banksTitle:'Banks & replies', banksSubtitle:'Track your requests and record when each bank replies.',
     noBanks:'No requests to track', noBanksText:'Prepare a request for each bank you want to contact.', letter:'Prepared letter', copy:'Copy', copied:'Letter copied', print:'Print', markSent:'Mark as sent', sentToast:'Send recorded', notSent:'Not sent', sentWaiting:'Sent, waiting', replyLabel:'Record the bank’s reply', pending:'Waiting for reply', found:'Found an account', none:'No account', more:'More info needed', updated:'Status updated', letterHint:'Fill the Civil ID blank by hand before sending. Check the bank’s requirements and official channel.', viewLetter:'View letter', hideLetter:'Hide letter', downloadAll:'Download all letters', sentSummary:'sent', repliedSummary:'replied', of:'of',
@@ -122,8 +123,8 @@ function Shell({ lang, setLang, waitingCount, notice, children }: { lang:Lang; s
   </div>;
 }
 
-function PageHead({ eyebrow, title, subtitle }: { eyebrow:string; title:string; subtitle:string }) {
-  return <div className="page-head"><p className="eyebrow">{eyebrow}</p><h1 className="page-title">{title}</h1><p className="page-subtitle">{subtitle}</p></div>;
+function PageHead({ eyebrow, title, subtitle, onBack, backLabel, rtl=false }: { eyebrow?:string; title:string; subtitle:string; onBack?:()=>void; backLabel?:string; rtl?:boolean }) {
+  return <div className="page-head">{eyebrow&&<p className="eyebrow">{eyebrow}</p>}{onBack?<div className="page-title-row" dir={rtl?'rtl':'ltr'}><button type="button" className="page-back-button" onClick={onBack} aria-label={backLabel||'Back'} data-testid="button-page-back">{rtl?<ArrowRight size={18}/>:<ArrowLeft size={18}/>}</button><h1 className="page-title">{title}</h1></div>:<h1 className="page-title">{title}</h1>}<p className="page-subtitle">{subtitle}</p></div>;
 }
 
 function BankBadge({ bank }: { bank:Bank }) { return <div className="bank-badge" style={{background:bank.tint,color:bank.color}} aria-hidden="true">{bank.initial}</div>; }
@@ -131,12 +132,13 @@ function BankBadge({ bank }: { bank:Bank }) { return <div className="bank-badge"
 function Workspace() {
   const [lang,setLangState]=useState<Lang>(()=>{try{return localStorage.getItem('dhukri-language')==='en'?'en':'ar';}catch{return 'ar';}});
   const setLang=(v:Lang)=>{setLangState(v);try{localStorage.setItem('dhukri-language',v);}catch{/* language preference is optional */}};
-  const [profile,setProfile]=useState<Profile>({name:'',email:'',openedBy:'',yearRange:'',letterLanguage:'ar'});
+  const [profile,setProfile]=useState<Profile>({name:'',email:'',openedBy:'',yearFrom:'',yearTo:'',letterLanguage:'ar'});
   const [inquiries,setInquiries]=useState<Inquiry[]>([]);
   const [requestName,setRequestName]=useState('');
   const [requestEmail,setRequestEmail]=useState('');
   const [requestOpenedBy,setRequestOpenedBy]=useState<OpenedBy|''>('');
-  const [requestYearRange,setRequestYearRange]=useState('');
+  const [requestYearFrom,setRequestYearFrom]=useState('');
+  const [requestYearTo,setRequestYearTo]=useState('');
   const [requestLanguage,setRequestLanguage]=useState<Lang|null>(null);
   const [selectedBanks,setSelectedBanks]=useState<string[]>([]);
   const [formErrors,setFormErrors]=useState<Partial<Record<'name'|'email'|'banks',string>>>({});
@@ -149,7 +151,14 @@ function Workspace() {
   const emailInputRef=useRef<HTMLInputElement>(null);
   const banksSectionRef=useRef<HTMLDivElement>(null);
   const [path,setPath]=useLocation();
+  const routeHistoryRef=useRef<string[]>([]);
+  const trackedPathRef=useRef(path);
   const t=copy[lang], rtl=lang==='ar';
+  const goBack=()=>{
+    const previousPath=routeHistoryRef.current.pop()||'/';
+    trackedPathRef.current=previousPath;
+    setPath(previousPath);
+  };
   const showNotice=(message:string)=>{
     setNotice(message);
     if(noticeTimerRef.current!==null)window.clearTimeout(noticeTimerRef.current);
@@ -157,11 +166,12 @@ function Workspace() {
   };
   useEffect(()=>{document.title=t.pageTitle;document.documentElement.lang=lang;document.documentElement.dir=rtl?'rtl':'ltr';},[lang,rtl,t.pageTitle]);
   useEffect(()=>{window.scrollTo(0,0);},[path]);
+  useEffect(()=>{if(path!==trackedPathRef.current){routeHistoryRef.current.push(trackedPathRef.current);trackedPathRef.current=path;}},[path]);
   useEffect(()=>{
     const invalidTarget=formErrors.name?nameInputRef.current:formErrors.email?emailInputRef.current:formErrors.banks?banksSectionRef.current:null;
     if(invalidTarget){invalidTarget.scrollIntoView({behavior:'smooth',block:'center'});invalidTarget.focus({preventScroll:true});}
   },[formErrors]);
-  useEffect(()=>{if(path==='/request'){setRequestName(demoPrefill?(rtl?'نورة':'Noura'):profile.name);setRequestEmail(demoPrefill?'':profile.email);setRequestOpenedBy(demoPrefill?'':profile.openedBy);setRequestYearRange(demoPrefill?'':profile.yearRange);setRequestLanguage(null);setSelectedBanks(banks.filter(bank=>!inquiries.some(inquiry=>inquiry.bankId===bank.id)).map(bank=>bank.id));setFormErrors({});setDemoPrefill(false);}},[path]);
+  useEffect(()=>{if(path==='/request'){setRequestName(demoPrefill?(rtl?'نورة':'Noura'):profile.name);setRequestEmail(demoPrefill?'':profile.email);setRequestOpenedBy(demoPrefill?'':profile.openedBy);setRequestYearFrom(demoPrefill?'':profile.yearFrom);setRequestYearTo(demoPrefill?'':profile.yearTo);setRequestLanguage(null);setSelectedBanks(banks.filter(bank=>!inquiries.some(inquiry=>inquiry.bankId===bank.id)).map(bank=>bank.id));setFormErrors({});setDemoPrefill(false);}},[path]);
   useEffect(()=>()=>{if(noticeTimerRef.current!==null)window.clearTimeout(noticeTimerRef.current);},[]);
   const bankById=(id:string)=>banks.find(b=>b.id===id)!;
   const statusLabel=(state:Reply)=>({pending:t.pending,found:t.found,none:t.none,more:t.more}[state]);
@@ -169,19 +179,26 @@ function Workspace() {
     const person=p.name || '____________________________';
     const contact=p.email || '____________________________';
     const letterCopy=copy[p.letterLanguage];
+    const yearRange=p.yearFrom&&p.yearTo
+      ? `${p.yearFrom} ${p.letterLanguage==='ar'?'إلى':'to'} ${p.yearTo}`
+      : p.yearFrom
+        ? `${p.yearFrom} ${p.letterLanguage==='ar'?'أو بعد ذلك':'or later'}`
+        : p.yearTo
+          ? `${p.yearTo} ${p.letterLanguage==='ar'?'أو قبل ذلك':'or earlier'}`
+          : '';
     const labels=letterCopy.relationshipSentenceLabels as Partial<Record<OpenedBy,string>>;
     let contextSentence='';
     if(p.openedBy==='myself')contextSentence=letterCopy.letterSelfContext;
     else if(p.openedBy==='unsure')contextSentence=letterCopy.letterUnsureContext;
     else if(p.openedBy)contextSentence=`${letterCopy.letterChildBy} ${labels[p.openedBy]}.`;
-    if(p.openedBy==='unsure'&&p.yearRange.trim()){
+    if(p.openedBy==='unsure'&&yearRange){
       contextSentence=p.letterLanguage==='ar'
-        ? `${letterCopy.letterYearOnlyLead} ${p.yearRange.trim()}، لكنني غير متأكد ممن فتحه.`
-        : `${letterCopy.letterYearOnlyLead} ${p.yearRange.trim()}, but I am not sure who opened it.`;
-    } else if(p.yearRange.trim()){
+        ? `${letterCopy.letterYearOnlyLead} ${yearRange}، لكنني غير متأكد ممن فتحه.`
+        : `${letterCopy.letterYearOnlyLead} ${yearRange}, but I am not sure who opened it.`;
+    } else if(yearRange){
       contextSentence=contextSentence
-        ? `${contextSentence.replace(/[.!؟。]$/,'')}${p.letterLanguage==='ar'?'،':','} ${letterCopy.letterAround} ${p.yearRange.trim()}.`
-        : `${letterCopy.letterYearOnlyLead} ${p.yearRange.trim()}.`;
+        ? `${contextSentence.replace(/[.!؟。]$/,'')}${p.letterLanguage==='ar'?'،':','} ${letterCopy.letterAround} ${yearRange}.`
+        : `${letterCopy.letterYearOnlyLead} ${yearRange}.`;
     } else if(contextSentence&&!/[.!؟。]$/.test(contextSentence)) contextSentence+='.';
     const lines=[
       p.letterLanguage==='ar'?bank.ar:bank.en,
@@ -242,19 +259,19 @@ function Workspace() {
       setFormErrors(errors);
       if(Object.keys(errors).length>0)return;
       const selectedLetterLanguage=requestLanguage??lang;
-      const p:Profile={name:requestName.trim(),email:requestEmail.trim(),openedBy:requestOpenedBy,yearRange:requestYearRange.trim(),letterLanguage:selectedLetterLanguage};
+      const p:Profile={name:requestName.trim(),email:requestEmail.trim(),openedBy:requestOpenedBy,yearFrom:requestYearFrom,yearTo:requestYearTo,letterLanguage:selectedLetterLanguage};
       setProfile(p);
       const fresh=selectedBanks.filter(id=>availableBanks.some(bank=>bank.id===id)).map(bankId=>({id:`req-${bankId}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,bankId,letter:makeLetter(bankById(bankId),p),letterLanguage:selectedLetterLanguage,sent:false,reply:'pending' as Reply}));
       setInquiries(old=>[...old,...fresh]);
       showNotice(t.saved);setPath('/banks');
     };
-    return <><PageHead eyebrow={t.navRequest} title={t.requestTitle} subtitle={t.requestSubtitle}/><form className="card form-card" onSubmit={submit} noValidate>
+    return <><PageHead eyebrow={t.navRequest} title={t.requestTitle} subtitle={t.requestSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl}/><form className="card form-card" onSubmit={submit} noValidate>
       <div className="card-head"><div><h2 className="card-title">{t.details}</h2><p className="card-note">{t.nameHelp}</p></div><LockKeyhole size={19} color="#a17e40"/></div>
        <div className="form-grid">
          <div className="field full"><label htmlFor="profile-name">{t.nameLabel} *</label><input ref={nameInputRef} id="profile-name" value={requestName} onChange={e=>{setRequestName(e.target.value);updateError('name',e.target.value.trim()? '' : formErrors.name||'');}} placeholder={t.namePlaceholder} autoComplete="name" aria-invalid={!!formErrors.name} aria-describedby={formErrors.name?'profile-name-error':undefined} data-testid="input-profile-name"/>{formErrors.name&&<p className="error-text" id="profile-name-error" role="alert">{formErrors.name}</p>}</div>
          <div className="field"><label htmlFor="profile-email">{t.emailLabel}</label><input ref={emailInputRef} id="profile-email" type="email" value={requestEmail} onChange={e=>{setRequestEmail(e.target.value);updateError('email','');}} placeholder={t.emailPlaceholder} autoComplete="email" aria-invalid={!!formErrors.email} aria-describedby={formErrors.email?'profile-email-error':undefined} data-testid="input-profile-email"/>{formErrors.email&&<p className="error-text" id="profile-email-error" role="alert">{formErrors.email}</p>}</div>
          <div className="field"><label htmlFor="opened-by">{t.openedByLabel}</label><select id="opened-by" value={requestOpenedBy} onChange={e=>setRequestOpenedBy(e.target.value as OpenedBy|'')}><option value="">{t.openedByPlaceholder}</option>{(['father','mother','grandfather','grandmother','relative','myself','unsure'] as OpenedBy[]).map(option=><option value={option} key={option}>{t.openedByOptions[option]}</option>)}</select></div>
-         <div className="field"><label htmlFor="year-range">{t.yearRangeLabel}</label><input id="year-range" value={requestYearRange} onChange={e=>setRequestYearRange(e.target.value)} placeholder={t.yearRangePlaceholder} autoComplete="off"/></div>
+          <div className="field full"><label>{t.yearRangeLabel}</label><div className="year-selects"><div className="field year-select-field"><label htmlFor="year-from">{t.yearFromLabel}</label><select id="year-from" value={requestYearFrom} onChange={e=>{const year=e.target.value;setRequestYearFrom(year);if(requestYearTo&&year&&Number(requestYearTo)<Number(year))setRequestYearTo('');}}><option value="">{t.yearSelectPlaceholder}</option>{yearOptions.map(year=><option key={year} value={year}>{year}</option>)}</select></div><div className="field year-select-field"><label htmlFor="year-to">{t.yearToLabel}</label><select id="year-to" value={requestYearTo} onChange={e=>setRequestYearTo(e.target.value)}><option value="">{t.yearSelectPlaceholder}</option>{yearOptions.map(year=><option key={year} value={year} disabled={!!requestYearFrom&&Number(year)<Number(requestYearFrom)}>{year}</option>)}</select></div></div></div>
          <div className="field full"><label htmlFor="letter-language">{t.letterLanguageLabel}</label><select id="letter-language" value={requestLanguage??lang} onChange={e=>setRequestLanguage(e.target.value as Lang)}><option value="ar">{t.arabicOption}</option><option value="en">{t.englishOption}</option></select></div>
        </div>
       <div style={{height:1,background:'#edf0f2',margin:'23px 0'}}/>
@@ -266,7 +283,7 @@ function Workspace() {
          {formErrors.banks&&<p className="error-text" id="banks-error" role="alert">{formErrors.banks}</p>}
        </div>
       <div className="notice info" style={{marginTop:20}}><Info size={17} style={{flexShrink:0}}/><div><strong>{t.privacy}</strong><p>{t.privacyText}</p></div></div>
-      <div className="form-actions"><Link href="/" className="button outline" data-testid="link-back-home">{t.back}</Link><button className="button" type="submit" data-testid="button-generate-letters">{t.generate} {rtl?<ArrowLeft size={16}/>:<ArrowRight size={16}/>}</button></div>
+       <div className="form-actions"><button className="button" type="submit" data-testid="button-generate-letters">{t.generate} {rtl?<ArrowLeft size={16}/>:<ArrowRight size={16}/>}</button></div>
     </form></>;
   };
 
@@ -274,12 +291,12 @@ function Workspace() {
     const sentCount=inquiries.filter(item=>item.sent).length;
     const repliedCount=inquiries.filter(item=>item.sent&&item.reply!=='pending').length;
     const replyOptions:Reply[]=['found','none','more'];
-    return <><PageHead eyebrow={t.navBanks} title={t.banksTitle} subtitle={t.banksSubtitle}/>
-      <section className="bank-summary card" aria-label={t.banksTitle}>
+    return <><PageHead eyebrow={t.navBanks} title={t.banksTitle} subtitle={t.banksSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl}/>
+      {inquiries.length>0&&<section className="bank-summary card" aria-label={t.banksTitle}>
         <div className="bank-summary-top"><strong className="bank-summary-text">{sentCount} {t.of} {banks.length} {t.sentSummary} · {repliedCount} {t.repliedSummary}</strong>{inquiries.length>0&&<button className="button secondary" onClick={downloadAllLetters} data-testid="button-download-all"><Download size={16}/>{t.downloadAll}</button>}</div>
         <div className="progress-track" role="progressbar" aria-label={t.sentSummary} aria-valuemin={0} aria-valuemax={banks.length} aria-valuenow={sentCount}><div className="progress-fill" style={{width:`${(sentCount/banks.length)*100}%`}}/></div>
-      </section>
-      {inquiries.length===0?<div className="card"><div className="empty-state"><div className="empty-symbol"><FileText size={20}/></div><strong>{t.noBanks}</strong><p>{t.noBanksText}</p><button className="button" onClick={startRequest} data-testid="button-banks-create">{t.navRequest}</button></div></div>:
+      </section>}
+      {inquiries.length===0?<div className="card"><div className="empty-state"><div className="empty-symbol"><FileText size={20}/></div><strong>{t.noBanks}</strong><p>{t.noBanksText}</p><button className="button" onClick={startRequest} data-testid="button-banks-create">{t.requestTitle}</button></div></div>:
       <div className="bank-request-list">{inquiries.map(q=>{const bank=bankById(q.bankId),status=statusFor(q),isOpen=openLetterId===q.id;return <article className={`card bank-request-card print-target ${printingId===q.id?'is-printing':''}`} key={q.id} data-testid={`card-bank-inquiry-${q.id}`}>
         <div className="bank-request-summary"><BankBadge bank={bank}/><div className="bank-meta"><div className="bank-name">{rtl?bank.ar:bank.en}</div></div><span className={`status-pill ${status.kind}`}>{status.label}</span></div>
         <div className="bank-actions">
@@ -299,9 +316,11 @@ function Workspace() {
   };
 
   const Report=()=>{
+    const sentCount=inquiries.filter(q=>q.sent).length;
     const count=(r:Reply)=>inquiries.filter(q=>q.reply===r).length;
     const stats=[['total',inquiries.length],['sentCount',inquiries.filter(q=>q.sent).length],['foundCount',count('found')],['noAccountCount',count('none')],['pendingCount',count('pending')]] as const;
-    return <><PageHead eyebrow={t.navReport} title={t.reportTitle} subtitle={t.reportSubtitle}/>
+    if(sentCount===0)return <><PageHead eyebrow={t.navReport} title={t.reportTitle} subtitle={t.reportSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl}/><div className="card"><div className="empty-state"><div className="empty-symbol"><FileText size={20}/></div><strong>{t.noInquiries}</strong><p>{t.noInquiryText}</p><button className="button" onClick={startRequest} data-testid="button-report-create">{t.requestTitle}</button></div></div></>;
+    return <><PageHead eyebrow={t.navReport} title={t.reportTitle} subtitle={t.reportSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl}/>
       <div className="content-grid"><section className="card"><h2 className="card-title">{t.inquiries}</h2>
         {stats.map(([key,value])=><div className="report-stat" key={key} data-testid={`stat-${key}`}><div className="stat-value">{value}</div><div className="stat-label">{t[key]}</div></div>)}
         <div className="found-list" data-testid="list-found-accounts">
@@ -310,15 +329,14 @@ function Workspace() {
             ? <p className="card-note">{t.foundListEmpty}</p>
             : inquiries.filter(q=>q.reply==='found').map(q=>{const bank=bankById(q.bankId);return <div className="bank-row" key={q.id} data-testid={`row-found-account-${q.id}`}><BankBadge bank={bank}/><span className="bank-name">{rtl?bank.ar:bank.en}</span><span className="status-pill found">{t.found}</span></div>;})}
         </div>
-        {inquiries.length===0&&<div className="empty-state" style={{marginTop:16}}><strong>{t.noInquiries}</strong><p>{t.noInquiryText}</p><button className="button small" onClick={startRequest} data-testid="button-report-create">{t.navRequest}</button></div>}
       </section><aside><div className="card"><div className="empty-symbol"><Sparkles size={18}/></div><h2 className="card-title">{t.nextTitle}</h2><p className="card-note" style={{lineHeight:1.7}}>{t.nextText}</p><ol className="guidance-list">{t.nextSteps.map(item=><li key={item}>{item}</li>)}</ol></div>
         <div className="notice" style={{marginTop:15}}><ShieldCheck size={18} style={{flexShrink:0}}/><div><strong>{t.safety}</strong><p>{t.safetyText}</p></div></div>
       </aside></div>
     </>;
   };
-  const HowItWorksPage=()=> <><PageHead eyebrow={t.footerHow} title={t.howTitle} subtitle={t.howSubtitle}/><div className="card"><ol className="guidance-list">{t.howSteps.map(step=><li key={step}>{step}</li>)}</ol><div className="notice" style={{marginTop:20}}><ShieldCheck size={18} style={{flexShrink:0}}/><div><strong>{t.safety}</strong><p>{t.moneyMessage}</p></div></div></div></>;
-  const PrivacyPage=()=> <><PageHead eyebrow={t.footerPrivacy} title={t.privacyPageTitle} subtitle={t.privacyPageSubtitle}/><div className="card"><ul className="guidance-list">{t.privacyPoints.map(point=><li key={point}>{point}</li>)}</ul></div></>;
-  const LocalizedNotFound=()=> <div className="card empty-state"><div className="empty-symbol"><Info size={20}/></div><strong>{t.notFoundTitle}</strong><p>{t.notFoundText}</p><Link className="button small" href="/" data-testid="link-not-found-start">{t.start}</Link></div>;
+  const HowItWorksPage=()=> <><PageHead eyebrow={t.footerHow} title={t.howTitle} subtitle={t.howSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl}/><div className="card"><ol className="guidance-list">{t.howSteps.map(step=><li key={step}>{step}</li>)}</ol><div className="notice" style={{marginTop:20}}><ShieldCheck size={18} style={{flexShrink:0}}/><div><strong>{t.safety}</strong><p>{t.moneyMessage}</p></div></div></div></>;
+  const PrivacyPage=()=> <><PageHead eyebrow={t.footerPrivacy} title={t.privacyPageTitle} subtitle={t.privacyPageSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl}/><div className="card"><ul className="guidance-list">{t.privacyPoints.map(point=><li key={point}>{point}</li>)}</ul></div></>;
+  const LocalizedNotFound=()=> <><PageHead title={t.notFoundTitle} subtitle={t.notFoundText} onBack={goBack} backLabel={t.back} rtl={rtl}/><div className="card empty-state"><div className="empty-symbol"><Info size={20}/></div><Link className="button small" href="/" data-testid="link-not-found-start">{t.start}</Link></div></>;
   return <><ErrorBoundary resetKey={path}><Shell lang={lang} setLang={setLang} waitingCount={inquiries.filter(item=>item.sent&&item.reply==='pending').length} notice={notice}><Switch>
       <Route path="/" component={Home}/><Route path="/request" component={Request}/><Route path="/banks" component={BanksPage}/><Route path="/report" component={Report}/><Route path="/how-it-works" component={HowItWorksPage}/><Route path="/privacy" component={PrivacyPage}/><Route component={LocalizedNotFound}/>
     </Switch></Shell></ErrorBoundary></>;

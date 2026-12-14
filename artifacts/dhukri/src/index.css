@@ -60,6 +60,8 @@ button { cursor: pointer; }
 .nav::-webkit-scrollbar { display:none; }
 .nav-link { white-space:nowrap; text-decoration:none; color:#c4cada; font-size:13px; font-weight:500; padding:14px 14px 15px; border-bottom:2px solid transparent; transition:color .2s,border-color .2s; }
 .nav-link.active { color:#f2d99f; border-bottom-color:#c9a35b; }
+.nav-link:focus { outline:none; }
+.nav-link:focus-visible { outline:2px solid #c9a35b; outline-offset:-2px; border-radius:6px; }
 .sadu { height:8px; background:transparent; opacity:.52; }
 .main { width:min(100% - 40px, 1060px); margin:0 auto; padding:40px 0 58px; flex:1; }
 .home-heading { text-align:center; }
@@ -67,6 +69,11 @@ button { cursor: pointer; }
 .home-heading .page-subtitle { margin-inline:auto; }
 @keyframes brandFadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
 .page-head { margin-bottom:27px; }
+.page-title-row { display:flex; align-items:center; gap:12px; }
+.page-title-row .page-title { flex:1; min-width:0; }
+.page-back-button { width:44px; height:44px; min-width:44px; min-height:44px; flex:none; display:grid; place-items:center; border:1px solid #dce2e8; border-radius:9px; background:#fff; color:#1d2b43; cursor:pointer; }
+.page-back-button:focus { outline:none; }
+.page-back-button:focus-visible { outline:2px solid #c9a35b; outline-offset:2px; }
 .eyebrow { color:#9b7938; font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin:0 0 9px; }
 .page-title { font-family:'IBM Plex Sans Arabic','Inter',sans-serif; font-weight:600; font-size:clamp(27px,4vw,38px); letter-spacing:-.8px; line-height:1.25; color:#0f1b33; margin:0; }
 .page-subtitle { color:#687487; font-size:14px; line-height:1.75; max-width:690px; margin:11px 0 0; }
@@ -126,6 +133,8 @@ button { cursor: pointer; }
 .profile-strip span { color:#828b99; font-size:11px; }
 .form-card { max-width:720px; margin:auto; }
 .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.year-selects { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; width:100%; }
+.year-select-field { display:flex; flex-direction:column; gap:7px; min-width:0; }
 .field { display:flex; flex-direction:column; gap:7px; }
 .field.full { grid-column:1/-1; }
 .field label { font-size:12px; font-weight:700; color:#314057; }
@@ -246,8 +255,11 @@ button { cursor: pointer; }
   .site-header { padding-top:env(safe-area-inset-top,0px); }
   .app-shell.has-mobile-nav { padding-bottom:calc(64px + env(safe-area-inset-bottom,0px)); }
   .nav.mobile-bottom-nav { position:fixed; inset-inline:0; bottom:0; z-index:40; display:flex; align-items:stretch; justify-content:space-around; gap:4px; overflow:visible; height:calc(64px + env(safe-area-inset-bottom,0px)); padding:4px 8px env(safe-area-inset-bottom,0px); background:#0f1b33; border-top:1px solid rgba(201,163,91,.3); box-shadow:0 -6px 18px rgba(15,27,51,.14); }
-  .mobile-bottom-nav .nav-link { flex:1 1 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:56px; padding:4px 7px; border:0; border-radius:10px; font-size:11px; line-height:1.15; }
-  .mobile-bottom-nav .nav-link.active { color:#f2d99f; background:rgba(201,163,91,.14); border:0; }
+  .mobile-bottom-nav .nav-link { position:relative; flex:1 1 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:56px; padding:4px 7px; border:0; border-radius:10px; font-size:11px; line-height:1.15; }
+  .mobile-bottom-nav .nav-link.active { color:#f2d99f; background:transparent; border:0; box-shadow:none; }
+  .mobile-bottom-nav .nav-link.active::before { content:''; position:absolute; top:0; left:calc(50% - 12px); width:24px; height:2px; border-radius:2px; background:#c9a35b; }
+  .mobile-bottom-nav .nav-link:focus { outline:none; }
+  .mobile-bottom-nav .nav-link:focus-visible { outline:2px solid #e3c57d; outline-offset:-2px; }
   .mobile-bottom-nav .nav-icon { position:relative; display:inline-flex; align-items:center; justify-content:center; }
   .mobile-bottom-nav .nav-badge-tab { display:none; }
 }

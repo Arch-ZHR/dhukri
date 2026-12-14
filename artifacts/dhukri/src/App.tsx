@@ -4,7 +4,7 @@ import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
-import { ArrowLeft, ArrowRight, Check, Clipboard, FileText, Info, LockKeyhole, Printer, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Banknote, Check, Clipboard, FileText, Info, LockKeyhole, MapPin, Printer, ShieldCheck, Sparkles } from 'lucide-react';
 
 type Lang = 'ar' | 'en';
 type Reply = 'pending' | 'found' | 'none' | 'more';
@@ -41,6 +41,7 @@ const copy = {
     navHome:'الرئيسية', navRequest:'طلب جديد', navBanks:'البنوك والردود', navReport:'الملخص',
     lang:'English', pageTitle:'ذُخري | خيط يوصلك لحقّك', eyebrow:'حوالي ٩٠ مليون دينار منسية في بنوك الكويت', headline:'وين راحت حساباتي؟', homeSubtitle:'اكتب بياناتك مرة وحدة، ونجهز لك طلب لكل بنك في الكويت.', moneyMessage:'ما ننقل أي فلوس، ونجهز لك الطلبات وأنت ترسلها للبنوك عبر قنواتها الرسمية', welcome:'طلب واحد جاهز لكل بنك، وتتبع الردود بضغطة',
     start:'ابدأ البحث', demo:'جرّب كـ نورة (تجربة)', demoNotice:'هذه تجربة باسم نورة؛ لم يُرسل أي طلب إلى أي بنك.',
+    trustMade:'مصمم في الكويت', trustPasswords:'بدون كلمات مرور', trustMoney:'ما ننقل أي فلوس',
     steps:['اكتب بياناتك مرة وحدة','أرسل الطلبات الجاهزة وتابع الردود','شوف تقريرك وطالب بفلوسك'], stepText:['نستخدم الاسم والبريد الإلكتروني الاختياري فقط.','خطاب منفصل لكل بنك، مع خانة هوية فارغة للتعبئة اليدوية.','تابع رد كل بنك، ثم اتبع إجراءاته للمطالبة بأي أموال مستحقة.'],
     inquiries:'طلباتك', noInquiries:'ما بديت للحين.', noInquiryText:'اكتب بياناتك مرة وحدة ونجهز طلب لكل بنك.', newRequest:'إنشاء طلب', viewAll:'عرض الكل',
     privacy:'خصوصيتك أولاً', privacyText:'لا نطلب رقم البطاقة المدنية أو رقم حساب أو كلمة مرور أو رقم سري. بياناتك تبقى مؤقتاً في هذه الجلسة، وتُمسح عند تحديث الصفحة أو إغلاقها.',
@@ -54,13 +55,16 @@ const copy = {
     nextTitle:'إذا أخبرك البنك بوجود حساب', nextText:'تواصل مباشرةً مع البنك عبر موقعه أو فرعه الرسمي لمعرفة المستندات والإجراءات الحالية. لا ترسل وثائق حساسة عبر روابط غير موثوقة.',
     nextSteps:['اتصل بالبنك باستخدام قناة رسمية تجدها بنفسك.','اسأل عن إثبات الهوية والمستندات المطلوبة وطريقة التحقق من صفتك.','لا تدفع رسوماً لوسيط ولا تشارك كلمة مرور أو رمز تحقق.'],
     safety:'تنبيه مهم', safetyText:'ذُخري أداة تنظيم مجانية فقط. لا تضمن العثور على حساب أو استرداد أموال، ولا تمثل بنكاً أو جهة حكومية. لا توجد مدفوعات أو خدمة إرسال آلي.',
-    footer:'خيط يوصلك لحقّك', footerNote:'لا تشارك أرقام الهوية أو الحسابات أو كلمات المرور هنا.',
+    footer:'خيط يوصلك لحقّك', footerNote:'لا تشارك أرقام الهوية أو الحسابات أو كلمات المرور هنا.', footerHow:'كيف يشتغل في الواقع', footerPrivacy:'الخصوصية', competitionLine:'Built for the UniCODE · Web with AI competition',
+    howTitle:'كيف يشتغل في الواقع', howSubtitle:'ذُخري ينظم الطلبات والمتابعة؛ أنت تتواصل مع البنوك بنفسك.', howSteps:['اكتب اسمك وبريدك الإلكتروني الاختياري مرة واحدة.','جهّز ذُخري طلباً لكل بنك. اترك خانة الرقم المدني فارغة واملأها بخط اليد.','أرسل كل طلب بنفسك عبر القناة الرسمية للبنك، ثم سجل الرد في ذُخري.','إذا أشار البنك إلى حساب محتمل، تواصل معه مباشرةً للتحقق من الملكية وخطوات المطالبة.'],
+    privacyPageTitle:'الخصوصية', privacyPageSubtitle:'ما الذي تحتفظ به هذه النسخة التجريبية؟', privacyPoints:['يبقى الاسم والبريد والطلبات والردود في ذاكرة الصفحة فقط، وتُمسح عند تحديث الصفحة أو إغلاقها.','يُحفظ اختيار اللغة فقط في المتصفح.','لا نطلب أو نخزن رقم البطاقة المدنية أو رقم الحساب أو كلمات المرور أو الأرقام السرية.'],
     letterSubject:'الموضوع: استفسار عن حساب مصرفي قديم محتمل', letterGreeting:'السادة / فريق خدمة العملاء المحترمين،', letterBody:'أرجو التكرم بمساعدتي في التحقق مما إذا كان لديكم حساب مصرفي قديم مسجل باسمي، أو حساب سبق أن فُتح باسمي.', letterIdentity:'الرقم المدني: ____________________________________ (يُستكمل بخط اليد)', letterRequest:'يرجى إرشادي إلى إجراءات التحقق والمستندات المطلوبة عبر قنواتكم الرسمية. لا أرسل أي بيانات أو مستندات حساسة عبر هذا الخطاب ما لم تطلبها الجهة المختصة بطريقة آمنة.', letterThanks:'وتفضلوا بقبول فائق الاحترام،', letterName:'الاسم:', letterContact:'البريد الإلكتروني (اختياري):', letterDate:'التاريخ:', letterArabicTitle:'نموذج خطاب استفسار', letterEngTitle:'Inquiry letter template', letterEnglishHead:'ENGLISH', letterArabicHead:'العربية', back:'رجوع', reportCta:'عرض الملخص', notFoundTitle:'الصفحة غير موجودة', notFoundText:'لم نتمكن من العثور على هذه الصفحة.',
   },
   en: {
     navHome:'Home', navRequest:'New inquiry', navBanks:'Banks & replies', navReport:'Summary',
     lang:'العربية', pageTitle:"Dhukri | The thread back to what's yours", eyebrow:'About KD 90 million sits forgotten in Kuwaiti banks', headline:'What happened to my accounts?', homeSubtitle:'Enter your details once, and we prepare a request for every bank in Kuwait.', moneyMessage:"We never move money. We prepare the requests, and you send them through each bank's official channels", welcome:'One ready request for every bank, and track every reply with one tap',
     start:'Start my search', demo:'Try as Noura (demo)', demoNotice:'This is a sample form for Noura; no request has been sent to any bank.',
+    trustMade:'Made in Kuwait', trustPasswords:'No passwords', trustMoney:'We never move money',
     steps:['Enter your details once','Send the ready requests and track the replies','See your report and claim your money'], stepText:['We use only your name and optional email.','A separate request for every bank, with the ID field left blank for handwriting.','Track every reply, then follow the bank’s steps to claim any eligible money.'],
     inquiries:'Your requests', noInquiries:'You haven’t started yet.', noInquiryText:'Enter your details once and we’ll prepare a request for every bank.', newRequest:'Create a request', viewAll:'View all',
     privacy:'Your privacy comes first', privacyText:'We never ask for a Civil ID, account number, password, or PIN. Your information stays temporarily in this session and is cleared if you refresh or close the page.',
@@ -74,7 +78,9 @@ const copy = {
     nextTitle:'If a bank says an account may exist', nextText:'Contact the bank directly using its official website or branch to learn current documents and procedures. Never send sensitive documents through untrusted links.',
     nextSteps:['Contact the bank through an official channel you find independently.','Ask about identity verification, required documents, and how to prove your entitlement.','Do not pay an intermediary or share a password or verification code.'],
     safety:'Please note', safetyText:'Dhukri is a free organizing tool only. It cannot guarantee an account or recovery of money, and is not a bank or government service. No payment or automatic sending is involved.',
-    footer:"The thread back to what's yours", footerNote:'Do not share ID numbers, account numbers, or passwords here.',
+    footer:"The thread back to what's yours", footerNote:'Do not share ID numbers, account numbers, or passwords here.', footerHow:'How it works for real', footerPrivacy:'Privacy', competitionLine:'Built for the UniCODE · Web with AI competition',
+    howTitle:'How it works for real', howSubtitle:'Dhukri organizes the requests and tracking; you contact the banks yourself.', howSteps:['Enter your name and optional email once.','Dhukri prepares a request for every bank. Leave the Civil ID blank and fill it in by hand.','Send each request yourself through the bank’s official channel, then record the reply in Dhukri.','If a bank reports a possible account, contact it directly to verify ownership and claim steps.'],
+    privacyPageTitle:'Privacy', privacyPageSubtitle:'What does this preview version keep?', privacyPoints:['Your name, email, requests, and replies stay in page memory only and are cleared when you refresh or close the page.','Only your language choice is saved in the browser.','We do not ask for or store Civil ID numbers, account numbers, passwords, or PINs.'],
     letterSubject:'Subject: Inquiry about a possible old bank account', letterGreeting:'Dear Customer Service Team,', letterBody:'I would be grateful if you could help me check whether an old bank account may be registered in my name, or an account I may have opened in the past.', letterIdentity:'Civil ID: ____________________________________ (to be completed by hand)', letterRequest:'Please guide me to your official verification procedure and required documents. I will not send sensitive details or documents with this letter unless requested securely by the appropriate team.', letterThanks:'Sincerely,', letterName:'Name:', letterContact:'Email (optional):', letterDate:'Date:', letterArabicTitle:'نموذج خطاب استفسار', letterEngTitle:'Inquiry letter template', letterEnglishHead:'ENGLISH', letterArabicHead:'العربية', back:'Back', reportCta:'View summary', notFoundTitle:'Page not found', notFoundText:'We could not find that page.',
   }
 };
@@ -92,16 +98,16 @@ function Sadu() {
   </svg></div>;
 }
 
-function Shell({ lang, setLang, children }: { lang:Lang; setLang:(v:Lang)=>void; children:ReactNode }) {
+function Shell({ lang, setLang, hasStarted, children }: { lang:Lang; setLang:(v:Lang)=>void; hasStarted:boolean; children:ReactNode }) {
   const t=copy[lang], [path] = useLocation();
   const nav=[['/',t.navHome],['/request',t.navRequest],['/banks',t.navBanks],['/report',t.navReport]];
   return <div className="app-shell" dir={lang==='ar'?'rtl':'ltr'} lang={lang}>
     <header className="site-header"><div className="header-inner">
       <div className="header-top"><Logo lang={lang}/><div className="header-tools"><button className="lang-switch" onClick={()=>setLang(lang==='ar'?'en':'ar')} data-testid="button-language">{t.lang}</button></div></div>
-      <nav className="nav" aria-label={lang==='ar'?'التنقل الرئيسي':'Main navigation'}>{nav.map(([href,label])=><Link key={href} href={href} className={`nav-link ${path===href?'active':''}`} data-testid={`link-nav-${href.slice(1)||'home'}`}>{label}</Link>)}</nav>
+      {hasStarted&&path!=='/'&&<nav className="nav" aria-label={lang==='ar'?'التنقل الرئيسي':'Main navigation'}>{nav.map(([href,label])=><Link key={href} href={href} className={`nav-link ${path===href?'active':''}`} data-testid={`link-nav-${href.slice(1)||'home'}`}>{label}</Link>)}</nav>}
     </div><Sadu/></header>
     <main className="main">{children}</main>
-    <Sadu/><footer className="site-footer"><div className="footer-inner"><div><span className="footer-brand">ذُخري · DHUKRI</span><div style={{marginTop:5}}>{t.footer}</div></div><div className="footer-disclaimer">{t.footerNote} {t.moneyMessage}</div></div></footer>
+    <Sadu/><footer className="site-footer"><div className="footer-inner"><div className="footer-brand-block"><span className="footer-brand">ذُخري · DHUKRI</span><div className="footer-tagline">{t.footer}</div><div className="footer-links"><Link href="/how-it-works" data-testid="link-footer-how">{t.footerHow}</Link><Link href="/privacy" data-testid="link-footer-privacy">{t.footerPrivacy}</Link></div><div className="footer-competition">{t.competitionLine}</div></div><div className="footer-disclaimer">{t.footerNote} {t.moneyMessage}</div></div></footer>
   </div>;
 }
 
@@ -141,14 +147,10 @@ function Workspace() {
   const startRequest=()=>{setDemoPrefill(false);setPath('/request');};
   const startDemo=()=>{setDemoPrefill(true);setNotice(t.demoNotice);setPath('/request');};
   const Home=()=> <><div className="home-heading"><img className="home-brand-symbol" src="/assets/dhukri-symbol-light-transparent.png" alt={rtl?'شعار ذُخري':'Dhukri brand symbol'}/><PageHead eyebrow={t.eyebrow} title={t.headline} subtitle={t.homeSubtitle}/></div>
-    <section className="hero-panel"><div className="hero-copy"><h2>{t.welcome}</h2></div><div className="hero-cta" style={{display:'flex',flexDirection:'column',alignItems:'flex-start',gap:8}}><button className="button" onClick={startRequest} data-testid="button-start-inquiry">{t.start} {rtl?<ArrowLeft size={16}/>:<ArrowRight size={16}/>}</button><button className="button secondary small" onClick={startDemo} data-testid="button-demo-noura">{t.demo}</button></div></section>
+    <section className="hero-panel"><div className="hero-copy"><h2>{t.welcome}</h2></div><div className="hero-cta"><button className="button" onClick={startRequest} data-testid="button-start-inquiry">{t.start} {rtl?<ArrowLeft size={16}/>:<ArrowRight size={16}/>}</button><button className="button secondary small" onClick={startDemo} data-testid="button-demo-noura">{t.demo}</button><div className="hero-trust-strip" aria-label={rtl?'معلومات الثقة':'Trust information'}><span className="hero-trust-item"><MapPin size={13}/>{t.trustMade}</span><span className="hero-trust-item"><LockKeyhole size={13}/>{t.trustPasswords}</span><span className="hero-trust-item"><Banknote size={13}/>{t.trustMoney}</span></div></div></section>
     <div className="steps">{t.steps.map((s,i)=><div className="step-card" key={s}><div className="step-no">0{i+1}</div><div><strong>{s}</strong><p>{t.stepText[i]}</p></div></div>)}</div>
-    <div className="content-grid"><section className="card"><div className="card-head"><div><h2 className="card-title">{t.inquiries}</h2><p className="card-note">{inquiries.length?`${inquiries.length} · ${t.navBanks}`:t.noInquiryText}</p></div>{inquiries.length>0&&<Link href="/banks" className="text-link" data-testid="link-view-all">{t.viewAll}</Link>}</div>
-      {!inquiries.length?<div className="empty-state"><div className="empty-symbol"><FileText size={20}/></div><strong>{t.noInquiries}</strong><p>{t.noInquiryText}</p><button className="button small" onClick={startRequest} data-testid="button-empty-create">{t.newRequest}</button></div>:
-      <div className="bank-list">{inquiries.slice(0,4).map(q=>{const b=bankById(q.bankId);return <div className="bank-row" key={q.id} data-testid={`row-inquiry-${q.id}`}><BankBadge bank={b}/><div className="bank-meta"><div className="bank-name">{rtl?b.ar:b.en}</div><div className="bank-name-ar">{q.sent?t.sent:t.notSent}</div></div><span className={`status-pill ${q.reply}`} data-testid={`status-reply-${q.id}`}>{statusLabel(q.reply)}</span></div>;})}</div>}
-    </section><aside><div className="notice"><ShieldCheck size={18} style={{flexShrink:0}}/><div><strong>{t.privacy}</strong><p>{t.privacyText}</p></div></div>
-       <div className="profile-strip" data-testid="profile-summary"><div className="profile-initial">{profile.name?profile.name.trim().charAt(0).toUpperCase():'—'}</div><div><strong data-testid="text-profile-name">{profile.name||t.profileEmpty}</strong><span>{profile.email||t.localOnly}</span></div></div>
-    </aside></div></>;
+    <div className="notice home-privacy-notice"><ShieldCheck size={18} style={{flexShrink:0}}/><div><strong>{t.privacy}</strong><p>{t.privacyText}</p></div></div>
+  </>;
 
   const Request=()=> {
     const toggle=(id:string)=>setSelectedBanks(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
@@ -212,9 +214,11 @@ function Workspace() {
       </aside></div>
     </>;
   };
+  const HowItWorksPage=()=> <><PageHead eyebrow={t.footerHow} title={t.howTitle} subtitle={t.howSubtitle}/><div className="card"><ol className="guidance-list">{t.howSteps.map(step=><li key={step}>{step}</li>)}</ol><div className="notice" style={{marginTop:20}}><ShieldCheck size={18} style={{flexShrink:0}}/><div><strong>{t.safety}</strong><p>{t.moneyMessage}</p></div></div></div></>;
+  const PrivacyPage=()=> <><PageHead eyebrow={t.footerPrivacy} title={t.privacyPageTitle} subtitle={t.privacyPageSubtitle}/><div className="card"><ul className="guidance-list">{t.privacyPoints.map(point=><li key={point}>{point}</li>)}</ul></div></>;
   const LocalizedNotFound=()=> <div className="card empty-state"><div className="empty-symbol"><Info size={20}/></div><strong>{t.notFoundTitle}</strong><p>{t.notFoundText}</p><Link className="button small" href="/" data-testid="link-not-found-home">{t.navHome}</Link></div>;
-  return <><ErrorBoundary resetKey={path}><Shell lang={lang} setLang={setLang}><Switch>
-      <Route path="/" component={Home}/><Route path="/request" component={Request}/><Route path="/banks" component={BanksPage}/><Route path="/report" component={Report}/><Route component={LocalizedNotFound}/>
+  return <><ErrorBoundary resetKey={path}><Shell lang={lang} setLang={setLang} hasStarted={inquiries.length>0}><Switch>
+      <Route path="/" component={Home}/><Route path="/request" component={Request}/><Route path="/banks" component={BanksPage}/><Route path="/report" component={Report}/><Route path="/how-it-works" component={HowItWorksPage}/><Route path="/privacy" component={PrivacyPage}/><Route component={LocalizedNotFound}/>
     </Switch></Shell></ErrorBoundary>{notice&&<div className="toast-message" role="status" data-testid="status-toast">{notice}</div>}</>;
 }
 

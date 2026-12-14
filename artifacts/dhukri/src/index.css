@@ -52,7 +52,7 @@ button { cursor: pointer; }
 .header-inner { max-width: 1160px; margin: auto; padding: 17px 24px 0; }
 .header-top { min-height: 76px; display:flex; align-items:center; justify-content:space-between; gap:20px; }
 .brand { display:flex; align-items:center; gap:12px; color:inherit; text-decoration:none; }
-.brand-logo { display:block; width:auto; height:40px; }
+.brand-logo { display:block; width:auto; height:48px; }
 .header-tools { display:flex; align-items:center; gap:15px; }
 .lang-switch { border:1px solid rgba(255,255,255,.25); background:transparent; color:#f7f2e8; border-radius:8px; padding:8px 12px; font-size:12px; transition:background .2s, color .2s; }
 .lang-switch:hover { background:#c9a35b; color:#0f1b33; }
@@ -75,7 +75,11 @@ button { cursor: pointer; }
 .hero-copy { position:relative; z-index:1; max-width:590px; }
 .hero-copy h2 { font-family:'IBM Plex Sans Arabic',sans-serif; font-size:25px; line-height:1.45; margin:0 0 9px; font-weight:600; }
 .hero-copy p { color:#c5cbda; margin:0; line-height:1.75; font-size:13px; }
-.hero-cta { flex:none; position:relative; z-index:1; }
+.hero-cta { flex:none; position:relative; z-index:1; display:flex; flex-direction:column; align-items:flex-start; gap:8px; }
+.hero-trust-strip { display:flex; flex-wrap:wrap; gap:8px 12px; width:min(320px,100%); margin-top:5px; }
+.hero-trust-item { display:inline-flex; align-items:center; gap:5px; color:#e3e7ee; font-size:10px; line-height:1.4; white-space:nowrap; }
+.hero-trust-item svg { color:#c9a35b; flex:none; }
+.home-privacy-notice { margin-top:4px; }
 .button { min-height:43px; border:0; border-radius:9px; background:#c9a35b; color:#14213b; padding:0 18px; font-weight:700; font-size:13px; display:inline-flex; align-items:center; justify-content:center; gap:9px; text-decoration:none; transition:transform .18s,background .18s; }
 .button:hover { background:#d6b675; transform:translateY(-1px); }
 .button.secondary { background:#edf0f3; color:#1d2b43; border:1px solid #e0e5ea; }
@@ -157,6 +161,10 @@ button { cursor: pointer; }
 .site-footer { padding:22px 20px; background:#f5f7f9; }
 .footer-inner { max-width:1060px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:16px; color:#7b8491; font-size:11px; }
 .footer-brand { color:#25344c; font-weight:700; }
+.footer-tagline { margin-top:5px; color:#7b8491; }
+.footer-links { display:flex; flex-wrap:wrap; gap:14px; margin-top:9px; }
+.footer-links a { color:#8b682b; font-weight:600; text-decoration:underline; text-underline-offset:2px; }
+.footer-competition { margin-top:9px; color:#7b8491; font-size:10px; }
 .footer-disclaimer { max-width:580px; text-align:end; line-height:1.6; }
 .toast-message { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#14213b; color:#fff; border-radius:9px; padding:11px 16px; z-index:20; font-size:12px; box-shadow:0 8px 24px rgba(15,27,51,.2); animation:toastIn .2s ease-out; }
 @keyframes toastIn { from { opacity:0; transform:translate(-50%,8px); } to { opacity:1; transform:translate(-50%,0); } }
@@ -166,7 +174,7 @@ button { cursor: pointer; }
 @media (max-width:700px) {
  .header-inner { padding:12px 17px 0; }
  .header-top { min-height:62px; }
- .brand-logo { height:40px; }
+ .brand-logo { height:48px; }
  .header-tools { gap:8px; }
  .nav-link { padding:12px 10px; font-size:12px; }
  .main { width:min(100% - 32px, 600px); padding:27px 0 40px; }

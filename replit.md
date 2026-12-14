@@ -1,6 +1,6 @@
 # Dhukri
 
-Dhukri helps people in Kuwait prepare inquiries about forgotten bank accounts, track each bank's reply, and organize safe follow-up steps.
+Dhukri helps people in Kuwait prepare requests about forgotten bank accounts, track each bank's reply, and organize safe follow-up steps.
 
 ## Run & Operate
 
@@ -36,7 +36,7 @@ Dhukri helps people in Kuwait prepare inquiries about forgotten bank accounts, t
 
 ## Product
 
-People can prepare bilingual inquiry letters for banks listed by the Central Bank of Kuwait, track whether they sent each letter, record replies, and review a report with general claim-safety guidance.
+People can prepare bilingual request letters for banks listed by the Central Bank of Kuwait, track whether they sent each letter, record replies, and review a report with general claim-safety guidance.
 
 ## User preferences
 

@@ -63,7 +63,7 @@ button { cursor: pointer; }
 .sadu { height:8px; background:transparent; opacity:.52; }
 .main { width:min(100% - 40px, 1060px); margin:0 auto; padding:40px 0 58px; flex:1; }
 .home-heading { text-align:center; }
-.home-brand-symbol { display:block; width:min(100%,300px); height:auto; margin:0 auto 14px; animation:brandFadeIn .9s ease-out both; }
+.home-brand-symbol { display:block; width:min(100%,300px); height:auto; margin:0 auto 14px; animation:brandFadeIn .35s ease-out both; }
 .home-heading .page-subtitle { margin-inline:auto; }
 @keyframes brandFadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
 .page-head { margin-bottom:27px; }
@@ -106,8 +106,9 @@ button { cursor: pointer; }
 .bank-name { font-size:13px; font-weight:600; color:#1a2942; }
 .bank-name-ar { color:#778193; font-family:'IBM Plex Sans Arabic',sans-serif; font-size:11px; margin-top:3px; }
 .status-pill { border-radius:99px; background:#f3f4f6; padding:6px 9px; font-size:10px; font-weight:700; white-space:nowrap; color:#596579; }
-.status-pill.pending { background:#fbf3e4;color:#88692d; }
-.status-pill.found { background:#e9f3ef;color:#386b54; }
+.status-pill.pending,.status-pill.waiting { background:#e8f1f7;color:#3e607a; }
+.status-pill.not-sent { background:#f0f2f5;color:#687487; }
+.status-pill.found { background:#fbf3e4;color:#88692d; }
 .status-pill.none { background:#edf0f3;color:#5c6675; }
 .status-pill.more { background:#fbede8;color:#a15f48; }
 .empty-state { text-align:center; border:1px dashed #d9dfe6; border-radius:11px; padding:30px 18px; }
@@ -129,8 +130,9 @@ button { cursor: pointer; }
 .field.full { grid-column:1/-1; }
 .field label { font-size:12px; font-weight:700; color:#314057; }
 .field-help { font-size:11px; color:#828c9b; line-height:1.5; }
-.field input,.field textarea { border:1px solid #dce2e8; border-radius:8px; padding:11px 12px; color:#17233a; background:#fff; outline:none; font-size:13px; transition:border-color .2s,box-shadow .2s; }
-.field input:focus,.field textarea:focus { border-color:#c9a35b; box-shadow:0 0 0 3px rgba(201,163,91,.14); }
+.field input,.field textarea,.field select { border:1px solid #dce2e8; border-radius:8px; padding:11px 12px; color:#17233a; background:#fff; outline:none; font-size:13px; transition:border-color .2s,box-shadow .2s; }
+.field input:focus,.field textarea:focus,.field select:focus { border-color:#c9a35b; box-shadow:0 0 0 3px rgba(201,163,91,.14); }
+.field input[aria-invalid="true"] { border-color:#b65449; }
 .field textarea { min-height:84px; resize:vertical; }
 .form-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:24px; }
 .error-text { color:#9f4d3d; font-size:11px; margin:0; }
@@ -139,16 +141,47 @@ button { cursor: pointer; }
 .bank-option:hover { border-color:#c9a35b; }
 .bank-option.selected { border-color:#c9a35b; background:#fcf9f3; }
 .bank-option input { accent-color:#997638; }
+.bank-option.disabled { opacity:.65; cursor:not-allowed; background:#f7f8fa; }
+.bank-option.disabled input { cursor:not-allowed; }
 .bank-option .bank-badge { width:34px;height:34px; }
 .bank-option .bank-meta { font-size:12px; font-weight:600; color:#26354c; }
+.bank-already-prepared { display:block; color:#7b8491; font-size:10px; font-weight:400; margin-top:3px; }
 .selection-count { color:#687487; font-size:12px; margin:0 0 13px; }
-.letter-paper { border:1px solid #e4e7eb; border-radius:10px; background:#fffefb; padding:22px; line-height:1.85; color:#3c4657; font-size:12px; white-space:pre-wrap; direction:auto; }
+.bank-selection-tools { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
+.bank-selection-tools .selection-count { margin:0; }
+.selection-toggle { border:0; background:transparent; cursor:pointer; }
+.bank-selection-list { border-radius:10px; }
+.bank-selection-list:focus { outline:2px solid rgba(201,163,91,.5); outline-offset:4px; }
+.bank-group-title { margin:0 0 10px; color:#314057; font-size:12px; }
+.foreign-bank-group { margin-top:14px; border:1px solid #e4e9ee; border-radius:10px; padding:0 12px; }
+.foreign-bank-group summary { display:flex; align-items:center; cursor:pointer; min-height:44px; color:#314057; font-size:12px; font-weight:700; }
+.foreign-bank-group .bank-grid { padding:2px 0 12px; }
+.letter-paper { border:1px solid #e4e7eb; border-radius:10px; background:#fffefb; padding:22px; line-height:1.85; color:#3c4657; font-size:12px; white-space:pre-wrap; text-align:start; unicode-bidi:plaintext; }
 .letter-toolbar { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
 .inquiry-card { margin-bottom:13px; }
 .inquiry-top { display:flex; align-items:center; gap:12px; }
 .inquiry-top .bank-meta { flex:1; }
 .inquiry-actions { display:flex; flex-wrap:wrap; gap:8px; padding-top:14px; margin-top:14px; border-top:1px solid #edf0f2; }
 .reply-select { border:1px solid #dce2e8; background:#fff; border-radius:8px; height:35px; padding:0 9px; color:#455268; font-size:11px; }
+.bank-summary { margin-bottom:14px; }
+.bank-summary-top { display:flex; justify-content:space-between; align-items:center; gap:14px; }
+.bank-summary-text { color:#25344c; font-size:13px; }
+.progress-track { height:8px; margin-top:13px; border-radius:99px; overflow:hidden; background:#e8ecf0; }
+.progress-fill { height:100%; border-radius:inherit; background:#c9a35b; transition:width .25s ease; }
+.bank-request-list { display:grid; gap:12px; }
+.bank-request-card { padding:17px 20px; }
+.bank-request-summary { display:flex; align-items:center; gap:12px; }
+.bank-request-summary .bank-meta { flex:1; }
+.bank-actions,.reply-choices { display:flex; flex-wrap:wrap; gap:8px; }
+.bank-actions { margin-top:12px; }
+.bank-letter-panel { margin-top:14px; }
+.bank-letter-panel .card-note { margin:0 0 10px; }
+.reply-actions { margin-top:13px; padding-top:12px; border-top:1px solid #edf0f2; }
+.reply-label { display:block; margin-bottom:8px; color:#637086; font-size:11px; font-weight:700; }
+.reply-choice { min-height:38px; padding:0 12px; border:1px solid #dce2e8; border-radius:8px; background:#f4f6f8; color:#455268; font-family:inherit; font-size:11px; font-weight:600; cursor:pointer; }
+.reply-choice.found.active { background:#fbf3e4; border-color:#c9a35b; color:#88692d; }
+.reply-choice.none.active { background:#edf0f3; border-color:#bec7d1; color:#5c6675; }
+.reply-choice.more.active { background:#fbede8; border-color:#d49b7d; color:#a15f48; }
 .report-stat { display:flex; gap:14px; align-items:center; padding:17px 0; border-bottom:1px solid #edf0f2; }
 .report-stat:last-child { border-bottom:0; }
 .found-list { margin-top:20px; padding-top:17px; border-top:1px solid #edf0f2; }
@@ -192,6 +225,15 @@ button { cursor: pointer; }
  .form-actions .button { width:100%; }
  .footer-inner { align-items:flex-start; flex-direction:column; }
  .footer-disclaimer { text-align:start; }
+  button,.button,.lang-switch,.nav-link,.footer-links a,.foreign-bank-group summary,.bank-option,.reply-choice { min-height:44px; }
+  .button.small { min-height:44px; }
+  .nav-link { display:inline-flex; align-items:center; }
+  .footer-links a { display:inline-flex; align-items:center; }
+  .bank-option { padding:10px; }
+  .field input,.field select { min-height:44px; }
+  .bank-summary-top { align-items:flex-start; flex-direction:column; }
+  .bank-request-card { padding:15px; }
+  .letter-paper { padding:15px; }
 }
 @media (min-width:701px) {
  .home-brand-symbol { width:min(100%,420px); }
@@ -201,6 +243,6 @@ button { cursor: pointer; }
   body * { visibility:hidden !important; }
   .print-target.is-printing,.print-target.is-printing * { visibility:visible !important; }
   .print-target.is-printing { position:absolute !important; inset:0 auto auto 0 !important; width:100% !important; border:0 !important; box-shadow:none !important; }
-  .print-target:not(.is-printing),.print-target.is-printing .letter-toolbar,.print-target.is-printing .inquiry-actions { display:none !important; }
+  .print-target:not(.is-printing),.print-target.is-printing .letter-toolbar,.print-target.is-printing .inquiry-actions,.print-target.is-printing .bank-actions,.print-target.is-printing .reply-actions { display:none !important; }
   .print-target.is-printing .letter-paper { border:0; padding:0; }
 }

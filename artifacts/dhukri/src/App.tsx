@@ -1,16 +1,17 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { Link, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
-import { ArrowLeft, ArrowRight, Banknote, Check, Clipboard, FileText, Info, LockKeyhole, MapPin, Printer, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Banknote, Check, Clipboard, Download, FileText, Info, LockKeyhole, MapPin, Printer, ShieldCheck, Sparkles } from 'lucide-react';
 
 type Lang = 'ar' | 'en';
 type Reply = 'pending' | 'found' | 'none' | 'more';
+type OpenedBy = 'father' | 'mother' | 'grandfather' | 'grandmother' | 'relative' | 'myself' | 'unsure';
 type Bank = { id: string; en: string; ar: string; initial: string; color: string; tint: string };
-type Inquiry = { id: string; bankId: string; letter: string; sent: boolean; reply: Reply };
-type Profile = { name: string; email: string };
+type Inquiry = { id: string; bankId: string; letter: string; letterLanguage: Lang; sent: boolean; reply: Reply };
+type Profile = { name: string; email: string; openedBy: OpenedBy | ''; yearRange: string; letterLanguage: Lang };
 
 const queryClient = new QueryClient();
 const banks: Bank[] = [
@@ -46,22 +47,24 @@ const copy = {
     inquiries:'طلباتك', noInquiries:'ما بديت للحين.', noInquiryText:'اكتب بياناتك مرة وحدة ونجهز طلب لكل بنك.', newRequest:'إنشاء طلب', viewAll:'عرض الكل',
     privacy:'خصوصيتك أولاً', privacyText:'لا نطلب رقم البطاقة المدنية أو رقم حساب أو كلمة مرور أو رقم سري. بياناتك تبقى مؤقتاً في هذه الجلسة، وتُمسح عند تحديث الصفحة أو إغلاقها.',
     profile:'ملفك', profileEmpty:'لم تضف اسمك بعد', localOnly:'محفوظ مؤقتاً في هذه الجلسة',
-    requestTitle:'جهّز استفسارك', requestSubtitle:'أدخل الحد الأدنى من المعلومات، ثم اختر بنكاً أو أكثر لإعداد خطاب مستقل لكل بنك.',
-    details:'بياناتك الأساسية', nameLabel:'الاسم الكامل', namePlaceholder:'كما تود أن يظهر في الخطاب', emailLabel:'البريد الإلكتروني (اختياري)', emailPlaceholder:'name@example.com', nameHelp:'لا تدخل أي رقم هوية أو بيانات حساب أو كلمة مرور.', bankTitle:'اختر البنوك', bankHelp:'القائمة تضم البنوك المحلية وفروع البنوك الأجنبية المدرجة لدى بنك الكويت المركزي. كل البنوك محددة مبدئياً؛ يمكنك إزالة ما لا تريد مراسلته. لا تُرسل ذُخري أي شيء نيابةً عنك.', selected:'بنوك مختارة', generate:'إنشاء الخطابات', saveProfile:'احفظ وتابع', validation:'يرجى إدخال الاسم واختيار بنك واحد على الأقل.', saved:'تم إعداد خطاباتك. أرسل كل خطاب بنفسك عبر القنوات الرسمية للبنك.',
-    banksTitle:'البنوك والردود', banksSubtitle:'تابع كل استفسار على حدة. حالة الإرسال والرد تُحدّث يدوياً من قبلك.',
-    noBanks:'لا توجد خطابات للمتابعة', noBanksText:'أضف البنوك التي تريد الاستفسار منها، وسنجهّز خطاباً منفصلاً لكل بنك.', letter:'الخطاب الجاهز', copy:'نسخ الخطاب', copied:'تم نسخ الخطاب', print:'طباعة', markSent:'سجّلت أنني أرسلته', sent:'تم تسجيل الإرسال', notSent:'لم يُسجّل الإرسال', replyLabel:'الرد من البنك', pending:'بانتظار الرد', found:'تم العثور على حساب محتمل', none:'لا يوجد حساب', more:'مطلوب معلومات إضافية', updated:'تم تحديث الحالة', letterHint:'أكمل خانة الرقم المدني بخط اليد قبل الإرسال. تحقق من متطلبات البنك وقناته الرسمية.',
-    reportTitle:'ملخص استفساراتك', reportSubtitle:'ملخص خاص لما أدخلته أنت. النتيجة لا تؤكد وجود أموال أو حقاً في المطالبة.',
-    total:'إجمالي الاستفسارات', sentCount:'تم إرسالها', foundCount:'ردود تشير إلى حساب', noAccountCount:'ردود بعدم وجود حساب', pendingCount:'بانتظار الرد', moreCount:'تحتاج معلومات إضافية', foundListTitle:'البنوك التي أفادت باحتمال وجود حساب', foundListEmpty:'لا توجد ردود تشير إلى حساب حتى الآن.',
+    requestTitle:'جهّز طلبك', requestSubtitle:'أدخل الحد الأدنى من المعلومات، ثم اختر بنكاً أو أكثر لإعداد خطاب مستقل لكل بنك.',
+    details:'بياناتك الأساسية', nameLabel:'الاسم الكامل', namePlaceholder:'كما تود أن يظهر في الخطاب', emailLabel:'البريد الإلكتروني (اختياري)', emailPlaceholder:'name@example.com', nameHelp:'لا تدخل أي رقم هوية أو بيانات حساب أو كلمة مرور.', bankTitle:'اختر البنوك', bankHelp:'القائمة تضم ١٠ بنوك محلية و١٠ فروع لبنوك أجنبية مدرجة لدى بنك الكويت المركزي. ترسل كل خطاب بنفسك عبر القنوات الرسمية للبنك.', selected:'بنوك مختارة', generate:'إنشاء الخطابات', saveProfile:'احفظ وتابع', nameRequired:'يرجى إدخال الاسم الكامل.', emailInvalid:'يرجى إدخال بريد إلكتروني صحيح أو تركه فارغاً.', bankRequired:'اختر بنكاً واحداً على الأقل.',
+    saved:'تم تجهيز طلباتك. أرسل كل خطاب بنفسك عبر القنوات الرسمية للبنك.', openedByLabel:'من المحتمل أنه فتح لك الحساب؟', openedByPlaceholder:'اختر إجابة (اختياري)', openedByOptions:{father:'الأب',mother:'الأم',grandfather:'الجد',grandmother:'الجدة',relative:'قريب آخر',myself:'أنا',unsure:'غير متأكد'}, yearRangeLabel:'تقريباً متى؟ (اختياري)', yearRangePlaceholder:'مثال: 2000 إلى 2010', letterLanguageLabel:'لغة الخطاب', arabicOption:'العربية', englishOption:'الإنجليزية',
+    localBanksLabel:'البنوك المحلية (10)', foreignBanksLabel:'فروع البنوك الأجنبية (10)', selectAllBanks:'تحديد الكل', clearAllBanks:'إلغاء التحديد', alreadyPrepared:'تم إعداد طلب لهذا البنك مسبقاً',
+    banksTitle:'البنوك والردود', banksSubtitle:'تابع طلباتك وسجّل حالة الإرسال والرد من كل بنك.',
+    noBanks:'لا توجد طلبات للمتابعة', noBanksText:'أنشئ طلباً لكل بنك تود مراسلته.', letter:'الخطاب الجاهز', copy:'نسخ', copied:'تم نسخ الخطاب', print:'طباعة', markSent:'تحديد كمرسل', sentToast:'تم تسجيل الإرسال', notSent:'لم يُرسل بعد', sentWaiting:'أُرسل، بانتظار الرد', replyLabel:'اختر رد البنك', pending:'بانتظار الرد', found:'تم العثور على حساب محتمل', none:'لا يوجد حساب', more:'معلومات إضافية مطلوبة', updated:'تم تحديث الحالة', letterHint:'أكمل خانة الرقم المدني بخط اليد قبل الإرسال. تحقق من متطلبات البنك وقناته الرسمية.', viewLetter:'عرض الخطاب', hideLetter:'إخفاء الخطاب', downloadAll:'تنزيل كل الخطابات', sentSummary:'تم إرسالها', repliedSummary:'تم الرد عليها', of:'من',
+    reportTitle:'ملخص طلباتك', reportSubtitle:'ملخص خاص لما أدخلته أنت. النتيجة لا تؤكد وجود أموال أو حقاً في المطالبة.',
+    total:'إجمالي الطلبات', sentCount:'تم إرسالها', foundCount:'ردود تشير إلى حساب', noAccountCount:'ردود بعدم وجود حساب', pendingCount:'بانتظار الرد', moreCount:'تحتاج معلومات إضافية', foundListTitle:'البنوك التي أفادت باحتمال وجود حساب', foundListEmpty:'لا توجد ردود تشير إلى حساب حتى الآن.',
     nextTitle:'إذا أخبرك البنك بوجود حساب', nextText:'تواصل مباشرةً مع البنك عبر موقعه أو فرعه الرسمي لمعرفة المستندات والإجراءات الحالية. لا ترسل وثائق حساسة عبر روابط غير موثوقة.',
     nextSteps:['اتصل بالبنك باستخدام قناة رسمية تجدها بنفسك.','اسأل عن إثبات الهوية والمستندات المطلوبة وطريقة التحقق من صفتك.','لا تدفع رسوماً لوسيط ولا تشارك كلمة مرور أو رمز تحقق.'],
     safety:'تنبيه مهم', safetyText:'ذُخري أداة تنظيم مجانية فقط. لا تضمن العثور على حساب أو استرداد أموال، ولا تمثل بنكاً أو جهة حكومية. لا توجد مدفوعات أو خدمة إرسال آلي.',
     footer:'خيط يوصلك لحقّك', footerNote:'لا تشارك أرقام الهوية أو الحسابات أو كلمات المرور هنا.', footerHow:'كيف يشتغل في الواقع', footerPrivacy:'الخصوصية', competitionLine:'Built for the UniCODE · Web with AI competition',
     howTitle:'كيف يشتغل في الواقع', howSubtitle:'ذُخري ينظم الطلبات والمتابعة؛ أنت تتواصل مع البنوك بنفسك.', howSteps:['اكتب اسمك وبريدك الإلكتروني الاختياري مرة واحدة.','جهّز ذُخري طلباً لكل بنك. اترك خانة الرقم المدني فارغة واملأها بخط اليد.','أرسل كل طلب بنفسك عبر القناة الرسمية للبنك، ثم سجل الرد في ذُخري.','إذا أشار البنك إلى حساب محتمل، تواصل معه مباشرةً للتحقق من الملكية وخطوات المطالبة.'],
     privacyPageTitle:'الخصوصية', privacyPageSubtitle:'ما الذي تحتفظ به هذه النسخة التجريبية؟', privacyPoints:['يبقى الاسم والبريد والطلبات والردود في ذاكرة الصفحة فقط، وتُمسح عند تحديث الصفحة أو إغلاقها.','يُحفظ اختيار اللغة فقط في المتصفح.','لا نطلب أو نخزن رقم البطاقة المدنية أو رقم الحساب أو كلمات المرور أو الأرقام السرية.'],
-    letterSubject:'الموضوع: استفسار عن حساب مصرفي قديم محتمل', letterGreeting:'السادة / فريق خدمة العملاء المحترمين،', letterBody:'أرجو التكرم بمساعدتي في التحقق مما إذا كان لديكم حساب مصرفي قديم مسجل باسمي، أو حساب سبق أن فُتح باسمي.', letterIdentity:'الرقم المدني: ____________________________________ (يُستكمل بخط اليد)', letterRequest:'يرجى إرشادي إلى إجراءات التحقق والمستندات المطلوبة عبر قنواتكم الرسمية. لا أرسل أي بيانات أو مستندات حساسة عبر هذا الخطاب ما لم تطلبها الجهة المختصة بطريقة آمنة.', letterThanks:'وتفضلوا بقبول فائق الاحترام،', letterName:'الاسم:', letterContact:'البريد الإلكتروني (اختياري):', letterDate:'التاريخ:', letterArabicTitle:'نموذج خطاب استفسار', letterEngTitle:'Inquiry letter template', letterEnglishHead:'ENGLISH', letterArabicHead:'العربية', back:'رجوع', reportCta:'عرض الملخص', notFoundTitle:'الصفحة غير موجودة', notFoundText:'لم نتمكن من العثور على هذه الصفحة.',
+    letterSubject:'الموضوع: طلب التحقق من حساب مصرفي قديم محتمل', letterGreeting:'السادة / فريق خدمة العملاء المحترمين،', letterBody:'أرجو مساعدتي في التحقق مما إذا كان لديكم حساب مصرفي قديم مسجل باسمي، أو حساب سبق أن فُتح باسمي.', letterIdentity:'الرقم المدني: ____________________________________ (يُستكمل بخط اليد)', letterRequest:'يرجى إرشادي إلى إجراءات التحقق والمستندات المطلوبة عبر قنواتكم الرسمية. لن أرسل أي بيانات أو مستندات حساسة ما لم تطلبها الجهة المختصة بطريقة آمنة.', letterThanks:'وتفضلوا بقبول فائق الاحترام،', letterName:'الاسم:', letterContact:'البريد الإلكتروني (اختياري):', letterDate:'التاريخ:', letterChildBy:'قد يكون الحساب قد فُتح لي في طفولتي من قبل', letterSelfContext:'قد أكون فتحت الحساب بنفسي', letterUnsureContext:'قد يكون الحساب قد فُتح لي، لكنني غير متأكد ممن فتحه', letterAround:'تقريباً في', letterYearOnlyLead:'قد يكون الحساب قد فُتح تقريباً في', relationshipSentenceLabels:{father:'والدي',mother:'والدتي',grandfather:'جدي',grandmother:'جدتي',relative:'أحد أقاربي'}, back:'رجوع', reportCta:'عرض الملخص', notFoundTitle:'الصفحة غير موجودة', notFoundText:'لم نتمكن من العثور على هذه الصفحة.',
   },
   en: {
-    navHome:'Home', navRequest:'New inquiry', navBanks:'Banks & replies', navReport:'Summary',
+    navHome:'Home', navRequest:'New request', navBanks:'Banks & replies', navReport:'Summary',
     lang:'العربية', pageTitle:"Dhukri | The thread back to what's yours", eyebrow:'About KD 90 million sits forgotten in Kuwaiti banks', headline:'What happened to my accounts?', homeSubtitle:'Enter your details once, and we prepare a request for every bank in Kuwait.', moneyMessage:"We never move money. We prepare the requests, and you send them through each bank's official channels", welcome:'One ready request for every bank, and track every reply with one tap',
     start:'Start my search', demo:'Try as Noura (demo)', demoNotice:'This is a sample form for Noura; no request has been sent to any bank.',
     trustMade:'Made in Kuwait', trustPasswords:'No passwords', trustMoney:'We never move money',
@@ -69,19 +72,21 @@ const copy = {
     inquiries:'Your requests', noInquiries:'You haven’t started yet.', noInquiryText:'Enter your details once and we’ll prepare a request for every bank.', newRequest:'Create a request', viewAll:'View all',
     privacy:'Your privacy comes first', privacyText:'We never ask for a Civil ID, account number, password, or PIN. Your information stays temporarily in this session and is cleared if you refresh or close the page.',
     profile:'Your profile', profileEmpty:'Your name is not added yet', localOnly:'Held temporarily in this session',
-    requestTitle:'Prepare an inquiry', requestSubtitle:'Enter only what is needed, then choose one or more banks to prepare a separate letter for each.',
-    details:'Your basic details', nameLabel:'Full name', namePlaceholder:'As you want it to appear on the letter', emailLabel:'Email (optional)', emailPlaceholder:'name@example.com', nameHelp:'Do not enter an ID number, account details, or password.', bankTitle:'Choose banks', bankHelp:'This list covers local banks and foreign bank branches listed by the Central Bank of Kuwait. All banks are selected by default; uncheck any you do not want to contact. Dhukri will not send anything for you.', selected:'banks selected', generate:'Prepare letters', saveProfile:'Save and continue', validation:'Please enter your name and select at least one bank.', saved:'Your letters are ready. Send each one yourself through the bank’s official channels.',
-    banksTitle:'Banks & replies', banksSubtitle:'Track each inquiry separately. You update send and reply status yourself.',
-    noBanks:'No letters to track', noBanksText:'Choose the banks you would like to ask, and we’ll prepare a separate letter for each.', letter:'Prepared letter', copy:'Copy letter', copied:'Letter copied', print:'Print', markSent:'Mark as sent', sent:'Send recorded', notSent:'Not marked sent', replyLabel:'Reply from bank', pending:'Waiting for reply', found:'Possible account found', none:'No account found', more:'More information needed', updated:'Status updated', letterHint:'Fill the Civil ID blank by hand before sending. Check the bank’s requirements and official channel.',
-    reportTitle:'Your inquiry summary', reportSubtitle:'A private summary of what you recorded. It does not confirm money exists or that you can claim it.',
-    total:'Total inquiries', sentCount:'Marked sent', foundCount:'Replies indicating an account', noAccountCount:'Replies with no account', pendingCount:'Waiting for a reply', moreCount:'More information needed', foundListTitle:'Banks that reported a possible account', foundListEmpty:'No replies indicating a possible account yet.',
+    requestTitle:'Prepare your request', requestSubtitle:'Enter only what is needed, then choose one or more banks to prepare a separate letter for each.',
+    details:'Your basic details', nameLabel:'Full name', namePlaceholder:'As you want it to appear on the letter', emailLabel:'Email (optional)', emailPlaceholder:'name@example.com', nameHelp:'Do not enter an ID number, account details, or password.', bankTitle:'Choose banks', bankHelp:"This list includes 10 local banks and 10 foreign bank branches listed by the Central Bank of Kuwait. You send each letter yourself through the bank's official channels.", selected:'banks selected', generate:'Prepare letters', saveProfile:'Save and continue', nameRequired:'Enter your full name.', emailInvalid:'Enter a valid email address or leave it blank.', bankRequired:'Select at least one bank.',
+    saved:'Your requests are ready. You send each letter yourself through the bank’s official channels.', openedByLabel:'Who might have opened an account for you?', openedByPlaceholder:'Choose an option (optional)', openedByOptions:{father:'Father',mother:'Mother',grandfather:'Grandfather',grandmother:'Grandmother',relative:'Another relative',myself:'Myself',unsure:'Not sure'}, yearRangeLabel:'Roughly when? (optional)', yearRangePlaceholder:'Example: 2000 to 2010', letterLanguageLabel:'Letter language', arabicOption:'Arabic', englishOption:'English',
+    localBanksLabel:'Local banks (10)', foreignBanksLabel:'Foreign bank branches (10)', selectAllBanks:'Select all', clearAllBanks:'Clear all', alreadyPrepared:'A request is already prepared for this bank',
+    banksTitle:'Banks & replies', banksSubtitle:'Track your requests and record when each bank replies.',
+    noBanks:'No requests to track', noBanksText:'Prepare a request for each bank you want to contact.', letter:'Prepared letter', copy:'Copy', copied:'Letter copied', print:'Print', markSent:'Mark as sent', sentToast:'Send recorded', notSent:'Not sent', sentWaiting:'Sent, waiting', replyLabel:'Record the bank’s reply', pending:'Waiting for reply', found:'Found an account', none:'No account', more:'More info needed', updated:'Status updated', letterHint:'Fill the Civil ID blank by hand before sending. Check the bank’s requirements and official channel.', viewLetter:'View letter', hideLetter:'Hide letter', downloadAll:'Download all letters', sentSummary:'sent', repliedSummary:'replied', of:'of',
+    reportTitle:'Your request summary', reportSubtitle:'A private summary of what you recorded. It does not confirm money exists or that you can claim it.',
+    total:'Total requests', sentCount:'Marked sent', foundCount:'Replies indicating an account', noAccountCount:'Replies with no account', pendingCount:'Waiting for a reply', moreCount:'More information needed', foundListTitle:'Banks that reported a possible account', foundListEmpty:'No replies indicating a possible account yet.',
     nextTitle:'If a bank says an account may exist', nextText:'Contact the bank directly using its official website or branch to learn current documents and procedures. Never send sensitive documents through untrusted links.',
     nextSteps:['Contact the bank through an official channel you find independently.','Ask about identity verification, required documents, and how to prove your entitlement.','Do not pay an intermediary or share a password or verification code.'],
     safety:'Please note', safetyText:'Dhukri is a free organizing tool only. It cannot guarantee an account or recovery of money, and is not a bank or government service. No payment or automatic sending is involved.',
     footer:"The thread back to what's yours", footerNote:'Do not share ID numbers, account numbers, or passwords here.', footerHow:'How it works for real', footerPrivacy:'Privacy', competitionLine:'Built for the UniCODE · Web with AI competition',
     howTitle:'How it works for real', howSubtitle:'Dhukri organizes the requests and tracking; you contact the banks yourself.', howSteps:['Enter your name and optional email once.','Dhukri prepares a request for every bank. Leave the Civil ID blank and fill it in by hand.','Send each request yourself through the bank’s official channel, then record the reply in Dhukri.','If a bank reports a possible account, contact it directly to verify ownership and claim steps.'],
     privacyPageTitle:'Privacy', privacyPageSubtitle:'What does this preview version keep?', privacyPoints:['Your name, email, requests, and replies stay in page memory only and are cleared when you refresh or close the page.','Only your language choice is saved in the browser.','We do not ask for or store Civil ID numbers, account numbers, passwords, or PINs.'],
-    letterSubject:'Subject: Inquiry about a possible old bank account', letterGreeting:'Dear Customer Service Team,', letterBody:'I would be grateful if you could help me check whether an old bank account may be registered in my name, or an account I may have opened in the past.', letterIdentity:'Civil ID: ____________________________________ (to be completed by hand)', letterRequest:'Please guide me to your official verification procedure and required documents. I will not send sensitive details or documents with this letter unless requested securely by the appropriate team.', letterThanks:'Sincerely,', letterName:'Name:', letterContact:'Email (optional):', letterDate:'Date:', letterArabicTitle:'نموذج خطاب استفسار', letterEngTitle:'Inquiry letter template', letterEnglishHead:'ENGLISH', letterArabicHead:'العربية', back:'Back', reportCta:'View summary', notFoundTitle:'Page not found', notFoundText:'We could not find that page.',
+    letterSubject:'Request to check for a possible old bank account', letterGreeting:'Dear Customer Service Team,', letterBody:'Please help me check whether an old bank account may be registered in my name, or whether I may have opened an account in the past.', letterIdentity:'Civil ID: ____________________________________ (to be completed by hand)', letterRequest:'Please guide me to your official verification procedure and required documents. I will not send sensitive details or documents with this letter unless requested securely by the appropriate team.', letterThanks:'Sincerely,', letterName:'Name:', letterContact:'Email (optional):', letterDate:'Date:', letterChildBy:'The account may have been opened for me as a child by', letterSelfContext:'I may have opened the account myself', letterUnsureContext:'The account may have been opened for me, but I am not sure who opened it', letterAround:'around', letterYearOnlyLead:'The account may have been opened around', relationshipSentenceLabels:{father:'my father',mother:'my mother',grandfather:'my grandfather',grandmother:'my grandmother',relative:'another relative'}, back:'Back', reportCta:'View summary', notFoundTitle:'Page not found', notFoundText:'We could not find that page.',
   }
 };
 
@@ -120,30 +125,83 @@ function BankBadge({ bank }: { bank:Bank }) { return <div className="bank-badge"
 function Workspace() {
   const [lang,setLangState]=useState<Lang>(()=>{try{return localStorage.getItem('dhukri-language')==='en'?'en':'ar';}catch{return 'ar';}});
   const setLang=(v:Lang)=>{setLangState(v);try{localStorage.setItem('dhukri-language',v);}catch{/* language preference is optional */}};
-  const [profile,setProfile]=useState<Profile>({name:'',email:''});
+  const [profile,setProfile]=useState<Profile>({name:'',email:'',openedBy:'',yearRange:'',letterLanguage:'ar'});
   const [inquiries,setInquiries]=useState<Inquiry[]>([]);
   const [requestName,setRequestName]=useState('');
   const [requestEmail,setRequestEmail]=useState('');
+  const [requestOpenedBy,setRequestOpenedBy]=useState<OpenedBy|''>('');
+  const [requestYearRange,setRequestYearRange]=useState('');
+  const [requestLanguage,setRequestLanguage]=useState<Lang|null>(null);
   const [selectedBanks,setSelectedBanks]=useState<string[]>([]);
-  const [requestError,setRequestError]=useState('');
+  const [formErrors,setFormErrors]=useState<Partial<Record<'name'|'email'|'banks',string>>>({});
   const [demoPrefill,setDemoPrefill]=useState(false);
   const [notice,setNotice]=useState('');
   const [printingId,setPrintingId]=useState<string|null>(null);
+  const [openLetterId,setOpenLetterId]=useState<string|null>(null);
+  const nameInputRef=useRef<HTMLInputElement>(null);
+  const emailInputRef=useRef<HTMLInputElement>(null);
+  const banksSectionRef=useRef<HTMLDivElement>(null);
   const [path,setPath]=useLocation();
   const t=copy[lang], rtl=lang==='ar';
   useEffect(()=>{document.title=t.pageTitle;document.documentElement.lang=lang;document.documentElement.dir=rtl?'rtl':'ltr';},[lang,rtl,t.pageTitle]);
-  useEffect(()=>{if(path==='/request'){setRequestName(demoPrefill?(rtl?'نورة':'Noura'):profile.name);setRequestEmail(demoPrefill?'':profile.email);setSelectedBanks(banks.filter(bank=>!inquiries.some(inquiry=>inquiry.bankId===bank.id)).map(bank=>bank.id));setRequestError('');setDemoPrefill(false);}},[path]);
+  useEffect(()=>{window.scrollTo(0,0);},[path]);
+  useEffect(()=>{
+    const invalidTarget=formErrors.name?nameInputRef.current:formErrors.email?emailInputRef.current:formErrors.banks?banksSectionRef.current:null;
+    if(invalidTarget){invalidTarget.scrollIntoView({behavior:'smooth',block:'center'});invalidTarget.focus({preventScroll:true});}
+  },[formErrors]);
+  useEffect(()=>{if(path==='/request'){setRequestName(demoPrefill?(rtl?'نورة':'Noura'):profile.name);setRequestEmail(demoPrefill?'':profile.email);setRequestOpenedBy(demoPrefill?'':profile.openedBy);setRequestYearRange(demoPrefill?'':profile.yearRange);setRequestLanguage(null);setSelectedBanks(banks.filter(bank=>!inquiries.some(inquiry=>inquiry.bankId===bank.id)).map(bank=>bank.id));setFormErrors({});setDemoPrefill(false);}},[path]);
   useEffect(()=>{if(!notice)return;const id=window.setTimeout(()=>setNotice(''),2600);return()=>window.clearTimeout(id);},[notice]);
   const bankById=(id:string)=>banks.find(b=>b.id===id)!;
   const statusLabel=(state:Reply)=>({pending:t.pending,found:t.found,none:t.none,more:t.more}[state]);
   const makeLetter=(bank:Bank,p:Profile)=>{
     const person=p.name || '____________________________';
     const contact=p.email || '____________________________';
-    return `${bank.ar} · ${bank.en}\n\nالعربية\nالموضوع: استفسار عن حساب مصرفي قديم محتمل\nالسادة / فريق خدمة العملاء المحترمين،\nأرجو التكرم بمساعدتي في التحقق مما إذا كان لديكم حساب مصرفي قديم مسجل باسمي، أو حساب قد أكون قد فتحته في السابق.\nالرقم المدني: ____________________________________ (يُستكمل بخط اليد)\nيرجى إرشادي إلى إجراءات التحقق والمستندات المطلوبة عبر قنواتكم الرسمية. لا أرسل أي بيانات أو مستندات حساسة ما لم تطلبها الجهة المختصة بطريقة آمنة.\nوتفضلوا بقبول فائق الاحترام،\nالاسم: ${person}\nالبريد الإلكتروني (اختياري): ${contact}\nالتاريخ: ____________________\n\n----------------------------------------\n\nENGLISH\nSubject: Inquiry about a possible old bank account\nDear Customer Service Team,\nI would be grateful if you could help me check whether an old bank account may be registered in my name, or an account I may have opened in the past.\nCivil ID: ____________________________________ (to be completed by hand)\nPlease guide me to your official verification procedure and required documents. I will not send sensitive details or documents unless requested securely by the appropriate team.\nSincerely,\nName: ${person}\nEmail (optional): ${contact}\nDate: ____________________`;
+    const letterCopy=copy[p.letterLanguage];
+    const labels=letterCopy.relationshipSentenceLabels as Partial<Record<OpenedBy,string>>;
+    let contextSentence='';
+    if(p.openedBy==='myself')contextSentence=letterCopy.letterSelfContext;
+    else if(p.openedBy==='unsure')contextSentence=letterCopy.letterUnsureContext;
+    else if(p.openedBy)contextSentence=`${letterCopy.letterChildBy} ${labels[p.openedBy]}.`;
+    if(p.openedBy==='unsure'&&p.yearRange.trim()){
+      contextSentence=p.letterLanguage==='ar'
+        ? `${letterCopy.letterYearOnlyLead} ${p.yearRange.trim()}، لكنني غير متأكد ممن فتحه.`
+        : `${letterCopy.letterYearOnlyLead} ${p.yearRange.trim()}, but I am not sure who opened it.`;
+    } else if(p.yearRange.trim()){
+      contextSentence=contextSentence
+        ? `${contextSentence.replace(/[.!؟。]$/,'')}${p.letterLanguage==='ar'?'،':','} ${letterCopy.letterAround} ${p.yearRange.trim()}.`
+        : `${letterCopy.letterYearOnlyLead} ${p.yearRange.trim()}.`;
+    } else if(contextSentence&&!/[.!؟。]$/.test(contextSentence)) contextSentence+='.';
+    const lines=[
+      p.letterLanguage==='ar'?bank.ar:bank.en,
+      '',
+      letterCopy.letterSubject,
+      letterCopy.letterGreeting,
+      letterCopy.letterBody,
+      ...(contextSentence?[contextSentence]:[]),
+      letterCopy.letterIdentity,
+      letterCopy.letterRequest,
+      letterCopy.letterThanks,
+      `${letterCopy.letterName} ${person}`,
+      `${letterCopy.letterContact} ${contact}`,
+      `${letterCopy.letterDate} ____________________`,
+    ];
+    return lines.join('\n');
   };
   const updateInquiry=(id:string,patch:Partial<Inquiry>)=>setInquiries(old=>old.map(item=>item.id===id?{...item,...patch}:item));
   const copyLetter=async(text:string)=>{try{await navigator.clipboard.writeText(text);setNotice(t.copied);}catch{setNotice(rtl?'تعذر النسخ. حدد الخطاب وانسخه يدوياً.':'Copy unavailable. Select and copy the letter manually.');}};
   const printLetter=(id:string)=>{setPrintingId(id);window.setTimeout(()=>{window.print();setPrintingId(null);},120);};
+  const downloadAllLetters=()=>{
+    const content=inquiries.map(item=>`${item.letterLanguage==='ar'?bankById(item.bankId).ar:bankById(item.bankId).en}\n${item.letter}`).join('\n\n----------------------------------------\n\n');
+    const blob=new Blob([`\uFEFF${content}`],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob),anchor=document.createElement('a');
+    anchor.href=url;anchor.download='dhukri-requests.txt';document.body.appendChild(anchor);anchor.click();anchor.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+  const statusFor=(item:Inquiry)=>{
+    if(!item.sent)return {label:t.notSent,kind:'not-sent'};
+    if(item.reply==='pending')return {label:t.sentWaiting,kind:'waiting'};
+    return {label:statusLabel(item.reply),kind:item.reply};
+  };
   const startRequest=()=>{setDemoPrefill(false);setPath('/request');};
   const startDemo=()=>{setDemoPrefill(true);setNotice(t.demoNotice);setPath('/request');};
   const Home=()=> <><div className="home-heading"><img className="home-brand-symbol" src="/assets/dhukri-symbol-light-transparent.png" alt={rtl?'شعار ذُخري':'Dhukri brand symbol'}/><PageHead eyebrow={t.eyebrow} title={t.headline} subtitle={t.homeSubtitle}/></div>
@@ -153,48 +211,80 @@ function Workspace() {
   </>;
 
   const Request=()=> {
-    const toggle=(id:string)=>setSelectedBanks(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
-    const submit=(e:FormEvent)=>{e.preventDefault();if(!requestName.trim()||selectedBanks.length===0){setRequestError(t.validation);return;}
-       const p={name:requestName.trim(),email:requestEmail.trim()};setProfile(p);
-       setInquiries(old=>{const existing=new Set(old.map(x=>x.bankId));const fresh=selectedBanks.filter(id=>!existing.has(id)).map(bankId=>({id:`inq-${bankId}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,bankId,letter:makeLetter(bankById(bankId),p),sent:false,reply:'pending' as Reply}));return [...old,...fresh];});
+    const availableBanks=banks.filter(bank=>!inquiries.some(item=>item.bankId===bank.id));
+    const toggle=(id:string)=>{setSelectedBanks(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);setFormErrors(old=>({...old,banks:undefined}));};
+    const updateError=(field:'name'|'email',value:string)=>setFormErrors(old=>({...old,[field]:value||undefined}));
+    const renderBank=(bank:Bank)=>{
+      const isSelected=selectedBanks.includes(bank.id),isPrepared=!availableBanks.some(item=>item.id===bank.id);
+      return <label className={`bank-option ${isSelected?'selected':''} ${isPrepared?'disabled':''}`} key={bank.id} data-testid={`option-bank-${bank.id}`}>
+        <input type="checkbox" checked={isSelected} disabled={isPrepared} onChange={()=>toggle(bank.id)} data-testid={`checkbox-bank-${bank.id}`}/>
+        <BankBadge bank={bank}/><div className="bank-meta">{rtl?bank.ar:bank.en}{isPrepared&&<small className="bank-already-prepared">{t.alreadyPrepared}</small>}</div>{isSelected&&<Check size={16} color="#98743a"/>}
+      </label>;
+    };
+    const submit=(e:FormEvent)=>{
+      e.preventDefault();
+      const errors:typeof formErrors={};
+      if(!requestName.trim())errors.name=t.nameRequired;
+      if(requestEmail.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(requestEmail.trim()))errors.email=t.emailInvalid;
+      if(selectedBanks.filter(id=>availableBanks.some(bank=>bank.id===id)).length===0)errors.banks=t.bankRequired;
+      setFormErrors(errors);
+      if(Object.keys(errors).length>0)return;
+      const selectedLetterLanguage=requestLanguage??lang;
+      const p:Profile={name:requestName.trim(),email:requestEmail.trim(),openedBy:requestOpenedBy,yearRange:requestYearRange.trim(),letterLanguage:selectedLetterLanguage};
+      setProfile(p);
+      const fresh=selectedBanks.filter(id=>availableBanks.some(bank=>bank.id===id)).map(bankId=>({id:`req-${bankId}-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,bankId,letter:makeLetter(bankById(bankId),p),letterLanguage:selectedLetterLanguage,sent:false,reply:'pending' as Reply}));
+      setInquiries(old=>[...old,...fresh]);
       setNotice(t.saved);setPath('/banks');
     };
-    return <><PageHead eyebrow={t.navRequest} title={t.requestTitle} subtitle={t.requestSubtitle}/><form className="card form-card" onSubmit={submit}>
+    return <><PageHead eyebrow={t.navRequest} title={t.requestTitle} subtitle={t.requestSubtitle}/><form className="card form-card" onSubmit={submit} noValidate>
       <div className="card-head"><div><h2 className="card-title">{t.details}</h2><p className="card-note">{t.nameHelp}</p></div><LockKeyhole size={19} color="#a17e40"/></div>
-       <div className="form-grid"><div className="field full"><label htmlFor="profile-name">{t.nameLabel} *</label><input id="profile-name" value={requestName} onChange={e=>setRequestName(e.target.value)} placeholder={t.namePlaceholder} autoComplete="name" data-testid="input-profile-name"/><span className="field-help">{t.nameHelp}</span></div>
-       <div className="field"><label htmlFor="profile-email">{t.emailLabel}</label><input id="profile-email" type="email" value={requestEmail} onChange={e=>setRequestEmail(e.target.value)} placeholder={t.emailPlaceholder} autoComplete="email" data-testid="input-profile-email"/></div>
+       <div className="form-grid">
+         <div className="field full"><label htmlFor="profile-name">{t.nameLabel} *</label><input ref={nameInputRef} id="profile-name" value={requestName} onChange={e=>{setRequestName(e.target.value);updateError('name',e.target.value.trim()? '' : formErrors.name||'');}} placeholder={t.namePlaceholder} autoComplete="name" aria-invalid={!!formErrors.name} aria-describedby={formErrors.name?'profile-name-error':undefined} data-testid="input-profile-name"/>{formErrors.name&&<p className="error-text" id="profile-name-error" role="alert">{formErrors.name}</p>}</div>
+         <div className="field"><label htmlFor="profile-email">{t.emailLabel}</label><input ref={emailInputRef} id="profile-email" type="email" value={requestEmail} onChange={e=>{setRequestEmail(e.target.value);updateError('email','');}} placeholder={t.emailPlaceholder} autoComplete="email" aria-invalid={!!formErrors.email} aria-describedby={formErrors.email?'profile-email-error':undefined} data-testid="input-profile-email"/>{formErrors.email&&<p className="error-text" id="profile-email-error" role="alert">{formErrors.email}</p>}</div>
+         <div className="field"><label htmlFor="opened-by">{t.openedByLabel}</label><select id="opened-by" value={requestOpenedBy} onChange={e=>setRequestOpenedBy(e.target.value as OpenedBy|'')}><option value="">{t.openedByPlaceholder}</option>{(['father','mother','grandfather','grandmother','relative','myself','unsure'] as OpenedBy[]).map(option=><option value={option} key={option}>{t.openedByOptions[option]}</option>)}</select></div>
+         <div className="field"><label htmlFor="year-range">{t.yearRangeLabel}</label><input id="year-range" value={requestYearRange} onChange={e=>setRequestYearRange(e.target.value)} placeholder={t.yearRangePlaceholder} autoComplete="off"/></div>
+         <div className="field full"><label htmlFor="letter-language">{t.letterLanguageLabel}</label><select id="letter-language" value={requestLanguage??lang} onChange={e=>setRequestLanguage(e.target.value as Lang)}><option value="ar">{t.arabicOption}</option><option value="en">{t.englishOption}</option></select></div>
        </div>
       <div style={{height:1,background:'#edf0f2',margin:'23px 0'}}/>
       <div className="card-head"><div><h2 className="card-title">{t.bankTitle}</h2><p className="card-note">{t.bankHelp}</p></div></div>
-       <p className="selection-count">{selectedBanks.length} {t.selected}</p>
-       <div className="bank-grid">{banks.map(bank=><label className={`bank-option ${selectedBanks.includes(bank.id)?'selected':''}`} key={bank.id} data-testid={`option-bank-${bank.id}`}>
-         <input type="checkbox" checked={selectedBanks.includes(bank.id)} onChange={()=>toggle(bank.id)} data-testid={`checkbox-bank-${bank.id}`}/>
-         <BankBadge bank={bank}/><div className="bank-meta">{rtl?bank.ar:bank.en}</div>{selectedBanks.includes(bank.id)&&<Check size={16} color="#98743a"/>}
-      </label>)}</div>
-       {requestError&&<p className="error-text" role="alert" data-testid="text-validation-error">{requestError}</p>}
+       <div className="bank-selection-tools"><p className="selection-count">{selectedBanks.length} {t.selected}</p><button className="text-link selection-toggle" type="button" onClick={()=>{setSelectedBanks(selectedBanks.length===availableBanks.length?[]:availableBanks.map(bank=>bank.id));setFormErrors(old=>({...old,banks:undefined}));}}>{selectedBanks.length===availableBanks.length?t.clearAllBanks:t.selectAllBanks}</button></div>
+       <div className="bank-selection-list" ref={banksSectionRef} tabIndex={-1} aria-label={t.bankTitle}>
+         <h3 className="bank-group-title">{t.localBanksLabel}</h3><div className="bank-grid">{banks.slice(0,10).map(renderBank)}</div>
+         <details className="foreign-bank-group"><summary>{t.foreignBanksLabel}</summary><div className="bank-grid">{banks.slice(10).map(renderBank)}</div></details>
+         {formErrors.banks&&<p className="error-text" id="banks-error" role="alert">{formErrors.banks}</p>}
+       </div>
       <div className="notice info" style={{marginTop:20}}><Info size={17} style={{flexShrink:0}}/><div><strong>{t.privacy}</strong><p>{t.privacyText}</p></div></div>
       <div className="form-actions"><Link href="/" className="button outline" data-testid="link-back-home">{t.back}</Link><button className="button" type="submit" data-testid="button-generate-letters">{t.generate} {rtl?<ArrowLeft size={16}/>:<ArrowRight size={16}/>}</button></div>
     </form></>;
   };
 
-  const BanksPage=()=> <><PageHead eyebrow={t.navBanks} title={t.banksTitle} subtitle={t.banksSubtitle}/>
-    {inquiries.length===0?<div className="card"><div className="empty-state"><div className="empty-symbol"><FileText size={20}/></div><strong>{t.noBanks}</strong><p>{t.noBanksText}</p><button className="button" onClick={startRequest} data-testid="button-banks-create">{t.newRequest}</button></div></div>:
-    <>{inquiries.map(q=>{const b=bankById(q.bankId);return <article className={`card inquiry-card print-target ${printingId===q.id?'is-printing':''}`} key={q.id} data-testid={`card-bank-inquiry-${q.id}`}>
-      <div className="inquiry-top"><BankBadge bank={b}/><div className="bank-meta"><div className="bank-name">{rtl?b.ar:b.en}</div><div className="bank-name-ar">{q.sent?t.sent:t.notSent}</div></div><span className={`status-pill ${q.reply}`}>{statusLabel(q.reply)}</span></div>
-      <div style={{marginTop:17}}><div className="card-head" style={{marginBottom:10}}><div><h3 className="card-title" style={{fontSize:13}}>{t.letter}</h3><p className="card-note">{t.letterHint}</p></div></div>
-        <div className="letter-paper" dir="auto" data-testid={`text-letter-${q.id}`}>{q.letter}</div>
-        <div className="letter-toolbar"><button className="button secondary small" onClick={()=>copyLetter(q.letter)} data-testid={`button-copy-letter-${q.id}`}><Clipboard size={14}/>{t.copy}</button><button className="button secondary small" onClick={()=>printLetter(q.id)} data-testid={`button-print-letter-${q.id}`}><Printer size={14}/>{t.print}</button>
-          {!q.sent&&<button className="button small" onClick={()=>{updateInquiry(q.id,{sent:true});setNotice(t.sent);}} data-testid={`button-mark-sent-${q.id}`}><Check size={14}/>{t.markSent}</button>}
+  const BanksPage=()=>{
+    const sentCount=inquiries.filter(item=>item.sent).length;
+    const repliedCount=inquiries.filter(item=>item.sent&&item.reply!=='pending').length;
+    const replyOptions:Reply[]=['found','none','more'];
+    return <><PageHead eyebrow={t.navBanks} title={t.banksTitle} subtitle={t.banksSubtitle}/>
+      <section className="bank-summary card" aria-label={t.banksTitle}>
+        <div className="bank-summary-top"><strong className="bank-summary-text">{sentCount} {t.of} {banks.length} {t.sentSummary} · {repliedCount} {t.repliedSummary}</strong>{inquiries.length>0&&<button className="button secondary" onClick={downloadAllLetters} data-testid="button-download-all"><Download size={16}/>{t.downloadAll}</button>}</div>
+        <div className="progress-track" role="progressbar" aria-label={t.sentSummary} aria-valuemin={0} aria-valuemax={banks.length} aria-valuenow={sentCount}><div className="progress-fill" style={{width:`${(sentCount/banks.length)*100}%`}}/></div>
+      </section>
+      {inquiries.length===0?<div className="card"><div className="empty-state"><div className="empty-symbol"><FileText size={20}/></div><strong>{t.noBanks}</strong><p>{t.noBanksText}</p><button className="button" onClick={startRequest} data-testid="button-banks-create">{t.newRequest}</button></div></div>:
+      <div className="bank-request-list">{inquiries.map(q=>{const bank=bankById(q.bankId),status=statusFor(q),isOpen=openLetterId===q.id;return <article className={`card bank-request-card print-target ${printingId===q.id?'is-printing':''}`} key={q.id} data-testid={`card-bank-inquiry-${q.id}`}>
+        <div className="bank-request-summary"><BankBadge bank={bank}/><div className="bank-meta"><div className="bank-name">{rtl?bank.ar:bank.en}</div></div><span className={`status-pill ${status.kind}`}>{status.label}</span></div>
+        <div className="bank-actions">
+          <button className="button secondary small" onClick={()=>setOpenLetterId(isOpen?null:q.id)} aria-expanded={isOpen} data-testid={`button-view-letter-${q.id}`}>{isOpen?t.hideLetter:t.viewLetter}</button>
+          <button className="button secondary small" onClick={()=>void copyLetter(q.letter)} data-testid={`button-copy-letter-${q.id}`}><Clipboard size={14}/>{t.copy}</button>
+          {!q.sent&&<button className="button small" onClick={()=>{updateInquiry(q.id,{sent:true});setNotice(t.sentToast);}} data-testid={`button-mark-sent-${q.id}`}><Check size={14}/>{t.markSent}</button>}
         </div>
-      </div>
-      <div className="inquiry-actions"><label htmlFor={`reply-${q.id}`} style={{fontSize:11,fontWeight:700,color:'#637086',alignSelf:'center'}}>{t.replyLabel}</label>
-        <select id={`reply-${q.id}`} className="reply-select" value={q.reply} onChange={e=>{updateInquiry(q.id,{reply:e.target.value as Reply});setNotice(t.updated);}} data-testid={`select-reply-${q.id}`}>
-          <option value="pending">{t.pending}</option><option value="found">{t.found}</option><option value="none">{t.none}</option><option value="more">{t.more}</option>
-        </select>
-      </div>
-    </article>;})}
-    <div className="notice info"><Info size={17} style={{flexShrink:0}}/><div><strong>{t.privacy}</strong><p>{t.privacyText} {t.letterHint}</p></div></div></>}
-  </>;
+        {isOpen&&<div className="bank-letter-panel">
+          <p className="card-note">{t.letterHint}</p>
+          <div className="letter-paper" dir={q.letterLanguage==='ar'?'rtl':'ltr'} lang={q.letterLanguage} data-testid={`text-letter-${q.id}`}>{q.letter}</div>
+          <div className="letter-toolbar"><button className="button secondary small" onClick={()=>printLetter(q.id)} data-testid={`button-print-letter-${q.id}`}><Printer size={14}/>{t.print}</button></div>
+        </div>}
+        {q.sent&&<div className="reply-actions"><span className="reply-label">{t.replyLabel}</span><div className="reply-choices">{replyOptions.map(reply=><button key={reply} type="button" className={`reply-choice ${reply} ${q.reply===reply?'active':''}`} aria-pressed={q.reply===reply} onClick={()=>{updateInquiry(q.id,{reply});setNotice(t.updated);}} data-testid={`button-reply-${q.id}-${reply}`}>{t[reply]}</button>)}</div></div>}
+      </article>;})}
+      <div className="notice info"><Info size={17} style={{flexShrink:0}}/><div><strong>{t.privacy}</strong><p>{t.privacyText} {t.letterHint}</p></div></div></div>}
+    </>;
+  };
 
   const Report=()=>{
     const count=(r:Reply)=>inquiries.filter(q=>q.reply===r).length;

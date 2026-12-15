@@ -381,7 +381,7 @@ const copy = {
     demoReportHeroAmount: 'KD 1,552.500',
     demoReportHeroNote: 'Fictional data for illustration only',
     futureBanner: 'Demo prototype · a simulation of Dhukri once connected to banks',
-    futureCardTitle: 'See Dhukri: the future',
+    futureCardTitle: 'See Dhukri in the future',
     futureCardSubtitle: 'Simulation: how Dhukri works once connected to banks',
     statLead: 'Forgotten accounts in Kuwaiti banks total',
     statNumber: 'KD 90 million',
@@ -682,7 +682,7 @@ function makeLetter(bank: BankInfo, p: Profile): string {
 function Logo({ lang }: { lang: Lang }) {
   return (
     <Link href="/" className="brand" data-testid="link-brand-home" aria-label={lang === 'ar' ? 'شاشة البداية لذُخري' : 'Dhukri start screen'}>
-      <img className="brand-logo" src="/assets/dhukri-logo-horizontal-dark-transparent.png" alt={lang === 'ar' ? 'ذُخري' : 'Dhukri'} />
+      <img className="brand-logo" src="/assets/dhukri-header-dark.png" alt="ذُخري" />
     </Link>
   );
 }
@@ -768,7 +768,7 @@ function Shell({
   ];
 
   const isFutureRoute = path === '/future';
-  const showMobileNav = path !== '/' && path !== '/login' && !isFutureRoute;
+  const showMobileNav = path !== '/login' && !isFutureRoute;
 
   return (
     <div className={`app-shell ${showMobileNav ? 'has-mobile-nav' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
@@ -1518,14 +1518,9 @@ function Workspace() {
               {t.demo}
             </button>
           </div>
-          <Link href="/future" className="future-entry-card" data-testid="link-future-entry">
-            <div className="future-entry-text">
-              <strong>{t.futureCardTitle}</strong>
-              <span>{t.futureCardSubtitle}</span>
-            </div>
-            <span className="future-entry-arrow" aria-hidden="true">
-              {rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
-            </span>
+          <Link href="/future" className="future-entry-link" data-testid="link-future-entry">
+            {t.futureCardTitle}
+            <ArrowLeft size={16} aria-hidden="true" />
           </Link>
           <div className="hero-trust-ticks" aria-label={rtl ? 'معلومات الثقة' : 'Trust information'}>
             <span className="hero-trust-tick">

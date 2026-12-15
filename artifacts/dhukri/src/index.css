@@ -83,7 +83,7 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
 .header-inner { max-width: 1250px; margin: 0 auto; padding: 0 24px; }
 .header-top { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; flex: none; }
-.brand-logo { display: block; width: auto; height: 48px; }
+.brand-logo { display: block; width: auto; height: 28px; }
 
 .desktop-nav { display: flex; align-items: center; gap: 6px; }
 .desktop-nav-link {
@@ -340,38 +340,20 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
 .hero-trust-tick svg { color: var(--gold-text); flex: none; }
 .hero-trust-sep { color: #b7aa95; }
 
-/* Future Entry Card on Home */
-.future-entry-card {
-  display: flex;
+.future-entry-link {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  width: 100%;
-  max-width: 440px;
-  margin-top: 14px;
-  padding: 14px 18px;
-  border: 1.5px solid #0F1B33;
-  border-radius: 12px;
-  background: #fff;
-  color: #0F1B33;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+  color: #7C5C24;
+  font-size: 14px;
+  font-weight: 700;
   text-decoration: none;
-  text-align: start;
-  transition: background .18s, transform .18s, border-color .18s;
 }
-.future-entry-card:hover { background: #F5EBDD; border-color: #C9A35B; transform: translateY(-1px); }
-.future-entry-text { min-width: 0; }
-.future-entry-text strong { display: block; font-size: 15px; font-weight: 700; color: #0F1B33; }
-.future-entry-text span { display: block; font-size: 13px; color: #546075; margin-top: 2px; line-height: 1.45; }
-.future-entry-arrow {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #0F1B33;
-  color: #C9A35B;
-  display: grid;
-  place-items: center;
-  flex: none;
-}
+.future-entry-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.future-entry-link:focus-visible { outline: 2px solid #0F1B33; outline-offset: 2px; }
 
 /* 90M Navy Stat Card */
 .home-stat-card {
@@ -1127,15 +1109,15 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
   .notice p { font-size: 15px; }
 }
 
-/* Wide desktop two-column hero >= 1101px (768px-1100px stays 1 column so stat card never squeezes) */
-@media (min-width: 1101px) {
+/* Desktop two-column hero >= 1024px */
+@media (min-width: 1024px) {
   .home-hero-grid {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     grid-template-rows: auto auto;
     grid-template-areas:
       "copy visual"
       "copy stat";
-    gap: 24px 52px;
+    gap: 24px 40px;
     align-items: center;
     margin-bottom: 52px;
   }
@@ -1165,7 +1147,7 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
     padding: 0 28px;
     font-size: 16px;
   }
-  .future-entry-card { max-width: 440px; }
+  .future-entry-link { margin-top: 8px; }
   .hero-trust-ticks {
     justify-content: flex-start;
     font-size: 14px;
@@ -1175,15 +1157,18 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
     width: min(100%, 440px);
   }
   .home-stat-card {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
     text-align: start;
-    gap: 22px;
+    gap: 8px;
     padding: 22px 26px;
   }
-  .home-stat-main { flex: none; }
-  .home-stat-details { flex: 1; border-inline-start: 1px solid rgba(201,163,91,.28); padding-inline-start: 20px; }
+  .home-stat-main,
+  .home-stat-details { flex: none; }
+  .home-stat-number { font-size: 56px; }
+  .home-stat-desc { white-space: nowrap; }
+  .home-stat-source { font-size: 12px; opacity: .7; }
 }
 
 /* Projector >= 1600px */

@@ -489,7 +489,16 @@ button { cursor: pointer; }
   flex: none;
 }
 .bank-meta { flex: 1; min-width: 0; }
-.bank-name { font-size: 15px; font-weight: 600; color: #0F1B33; }
+.bank-name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: #0F1B33;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .bank-name-ar { color: #6e788a; font-size: 12px; margin-top: 3px; }
 
 /* Colored Status Pills */
@@ -681,6 +690,49 @@ button { cursor: pointer; }
 }
 .report-found-account-card strong { display: block; font-size: 13px; color: #0F1B33; }
 .report-found-account-card span { display: block; font-size: 12px; color: #5b4d34; margin-top: 2px; }
+.report-found-list { display: flex; flex-direction: column; gap: 12px; }
+.report-account-list { display: flex; flex-direction: column; gap: 12px; }
+.report-account-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e7e1d4;
+  border-radius: 13px;
+  box-shadow: 0 4px 14px rgba(15,27,51,.045);
+}
+.report-account-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.report-account-bank { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.report-account-bank .bank-name { flex: 1; }
+.report-account-head .status-pill { flex: none; }
+.report-account-amount {
+  align-self: flex-start;
+  color: #8c6a2b;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.report-account-amount-missing { color: #8c6a2b; font-size: 14px; font-weight: 600; }
+.report-account-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.report-account-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: #f0f2f5;
+  color: #596579;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.report-account-claim-link { align-self: flex-start; color: #8b682b; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.report-account-claim-link:hover { color: #0F1B33; }
+.report-stats-card, .report-claim-guidance { width: 100%; }
+.report-safety-notice { margin-top: 15px; }
 
 /* Shares & dividends guidance */
 .shares-guidance-card {
@@ -947,6 +999,17 @@ button { cursor: pointer; }
 @media (min-width: 1024px) {
   body { font-size: 17px; }
   .main { padding: 48px 0 76px; }
+  .main.main-narrow { width: min(calc(100% - 48px), 760px); }
+  .main-narrow p,
+  .main-narrow li,
+  .main-narrow .card-note,
+  .main-narrow .future-text,
+  .main-narrow .future-list li,
+  .main-narrow .future-result-detail,
+  .main-narrow .guidance-list,
+  .main-narrow .stat-label { font-size: 16px; }
+  .main-narrow .shares-guidance-source { font-size: 11px; }
+  .main-narrow .future-container { max-width: 760px; }
   .step-card strong { font-size: 17px; }
   .step-card p { font-size: 15px; }
   .page-subtitle { font-size: 17px; }

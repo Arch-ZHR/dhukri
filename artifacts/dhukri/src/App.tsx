@@ -46,6 +46,7 @@ import { createNouraDemoState, demoBanks, realBanks, type BankInfo } from '@/lib
 import { LoginPage } from '@/components/LoginPage';
 import { FoundAccountsPanel } from '@/components/FoundAccountsPanel';
 import { FutureSimulation } from '@/components/FutureSimulation';
+import { NumberedText } from '@/components/NumberedText';
 
 type Inquiry = {
   id: string;
@@ -117,13 +118,13 @@ const copy = {
     exitDemo: 'خروج من التجربة',
     demoReportCta: 'شوف تقرير نورة',
     demoReportHeroTitle: 'لقينا لنورة حسابين',
-    demoReportHeroAmount: '١,٥٥٢.٥٠٠ د.ك',
+    demoReportHeroAmount: '1,552.500 د.ك',
     demoReportHeroNote: 'بيانات وهمية للتوضيح',
     futureBanner: 'نموذج توضيحي · محاكاة لذُخري بعد الربط مع البنوك',
     futureCardTitle: 'شوف ذُخري في المستقبل',
     futureCardSubtitle: 'محاكاة: كيف يشتغل ذُخري لما يرتبط بالبنوك',
     statLead: 'في بنوك الكويت حسابات منسية بقيمة',
-    statNumber: '٩٠ مليون د.ك',
+    statNumber: '90 مليون د.ك',
     statDesc: 'أغلبها حسابات فُتحت لأطفال، وأصحابها ما يدرون عنها.',
     statSource: 'Banking sources via Al-Rai / Arab Times, Dec 2023',
     trustPasswords: 'بدون كلمات مرور',
@@ -156,7 +157,7 @@ const copy = {
     emailPlaceholder: 'name@example.com',
     nameHelp: 'لا تدخل أي رقم هوية أو بيانات حساب أو كلمة مرور.',
     bankTitle: 'اختر البنوك',
-    bankHelp: 'القائمة تضم ١٠ بنوك محلية و١٠ فروع لبنوك أجنبية مدرجة لدى بنك الكويت المركزي. ترسل كل خطاب بنفسك عبر القنوات الرسمية للبنك.',
+    bankHelp: 'القائمة تضم 10 بنوك محلية و10 فروع لبنوك أجنبية مدرجة لدى بنك الكويت المركزي. ترسل كل خطاب بنفسك عبر القنوات الرسمية للبنك.',
     selected: 'بنوك مختارة',
     generate: 'إنشاء الخطابات',
     saveProfile: 'احفظ وتابع',
@@ -189,6 +190,13 @@ const copy = {
     sharesCardLink: 'موقع المقاصة الرسمي',
     sharesCardSourceBefore: 'المصدر: الشركة الكويتية للمقاصة (',
     sharesCardSourceAfter: '). ذُخري لا يطّلع على سجلات الأسهم.',
+    openedYearPrefix: 'فُتح',
+    reportFoundTitle: 'الحسابات التي وُجدت',
+    accountDetailsNotAdded: 'تفاصيل الحساب غير مضافة',
+    accountHistoryNotRecorded: 'تفاصيل الفتح غير مسجلة',
+    accountStatusNotRecorded: 'الحالة غير مسجلة',
+    amountNotRecorded: 'المبلغ غير مسجل',
+    claimStepsLink: 'شوف خطوات المطالبة',
     yearRangeLabel: 'تقريباً متى؟ (اختياري)',
     yearFromLabel: 'من',
     yearToLabel: 'إلى',
@@ -213,20 +221,20 @@ const copy = {
     print: 'طباعة',
     markSent: 'تحديد كمرسل',
     sentToast: 'تم تسجيل الإرسال',
-    notSent: 'لم يُرسل بعد',
-    sentWaiting: 'أُرسل، بانتظار الرد',
+    notSent: 'ما انرسل',
+    sentWaiting: 'بانتظار الرد',
     replyLabel: 'اختر رد البنك',
     pending: 'بانتظار الرد',
-    found: 'تم العثور على حساب محتمل',
-    none: 'لا يوجد حساب',
-    more: 'معلومات إضافية مطلوبة',
+    found: 'وُجد حساب',
+    none: 'لا يوجد',
+    more: 'يطلبون معلومات',
     updated: 'تم تحديث الحالة',
     letterHint: 'أكمل خانة الرقم المدني بخط اليد قبل الإرسال. تحقق من متطلبات البنك وقناته الرسمية.',
     viewLetter: 'عرض الخطاب',
     hideLetter: 'إخفاء الخطاب',
     downloadAll: 'تنزيل كل الخطابات',
     shortFound: 'وُجد حساب',
-    shortWaiting: 'بانتظار',
+    shortWaiting: 'بانتظار الرد',
     shortMore: 'يطلبون معلومات',
     shortNone: 'لا يوجد',
     sentSummary: 'تم إرسالها',
@@ -438,6 +446,13 @@ const copy = {
     sharesCardLink: 'Official Clearing Company website',
     sharesCardSourceBefore: 'Source: Kuwait Clearing Company (',
     sharesCardSourceAfter: '). Dhukri cannot access share records.',
+    openedYearPrefix: 'Opened',
+    reportFoundTitle: 'Accounts found',
+    accountDetailsNotAdded: 'Account details not added',
+    accountHistoryNotRecorded: 'Opening details not recorded',
+    accountStatusNotRecorded: 'Status not recorded',
+    amountNotRecorded: 'Amount not recorded',
+    claimStepsLink: 'View claim steps',
     yearRangeLabel: 'Roughly when? (optional)',
     yearFromLabel: 'From',
     yearToLabel: 'To',
@@ -463,12 +478,12 @@ const copy = {
     markSent: 'Mark as sent',
     sentToast: 'Send recorded',
     notSent: 'Not sent',
-    sentWaiting: 'Sent, waiting',
+    sentWaiting: 'Waiting',
     replyLabel: 'Record the bank’s reply',
     pending: 'Waiting for reply',
-    found: 'Found an account',
-    none: 'No account',
-    more: 'More info needed',
+    found: 'Found',
+    none: 'None',
+    more: 'More info',
     updated: 'Status updated',
     letterHint: 'Fill the Civil ID blank by hand before sending. Check the bank’s requirements and official channel.',
     viewLetter: 'View letter',
@@ -767,7 +782,7 @@ function Shell({
                 >
                   <span>{label}</span>
                   {href === '/banks' && waitingCount > 0 && (
-                    <span className="nav-badge nav-badge-tab" aria-hidden="true">
+                    <span className="nav-badge nav-badge-tab" aria-hidden="true" dir="ltr">
                       {waitingCount}
                     </span>
                   )}
@@ -827,7 +842,7 @@ function Shell({
                 >
                   <span className="nav-icon" aria-hidden="true">
                     {icon}
-                    {href === '/banks' && waitingCount > 0 && <span className="nav-badge nav-badge-icon">{waitingCount}</span>}
+                    {href === '/banks' && waitingCount > 0 && <span className="nav-badge nav-badge-icon" dir="ltr">{waitingCount}</span>}
                   </span>
                   <span className="nav-label">{label}</span>
                 </Link>
@@ -861,7 +876,9 @@ function Shell({
           {notice}
         </div>
       )}
-      <main className="main">{children}</main>
+      <main className={`main ${['/report', '/banks', '/request', '/future'].includes(path) ? 'main-narrow' : ''}`}>
+        {children}
+      </main>
       <Sadu />
       <footer className="site-footer">
         <div className="footer-inner">
@@ -1384,7 +1401,11 @@ function Workspace() {
   const formatDate = (iso: string | null) => {
     if (!iso) return '';
     try {
-      return new Intl.DateTimeFormat(rtl ? 'ar-KW' : 'en-GB', { dateStyle: 'medium' }).format(new Date(iso));
+      return new Intl.DateTimeFormat(rtl ? 'ar-KW-u-nu-latn' : 'en-GB', {
+        dateStyle: 'medium',
+        numberingSystem: 'latn',
+        calendar: 'gregory',
+      }).format(new Date(iso));
     } catch {
       return iso.slice(0, 10);
     }
@@ -1494,11 +1515,11 @@ function Workspace() {
         <div className="home-stat-card" data-testid="card-90m-stat">
           <div className="home-stat-main">
             <span className="home-stat-lead">{t.statLead}</span>
-            <strong className="home-stat-number">{t.statNumber}</strong>
+            <strong className="home-stat-number"><NumberedText text={t.statNumber} /></strong>
           </div>
           <div className="home-stat-details">
             <p className="home-stat-desc">{t.statDesc}</p>
-            <span className="home-stat-source">{t.statSource}</span>
+            <span className="home-stat-source"><NumberedText text={t.statSource} /></span>
           </div>
         </div>
       </section>
@@ -1506,7 +1527,7 @@ function Workspace() {
       <div className="steps">
         {t.steps.map((s, i) => (
           <div className="step-card" key={s}>
-            <div className="step-no">0{i + 1}</div>
+            <div className="step-no"><span dir="ltr">0{i + 1}</span></div>
             <div>
               <strong>{s}</strong>
               <p>{t.stepText[i]}</p>
@@ -1739,6 +1760,7 @@ function Workspace() {
                   <select
                     id="year-from"
                     value={requestYearFrom}
+                    dir="ltr"
                     onChange={(e) => {
                       const year = e.target.value;
                       setRequestYearFrom(year);
@@ -1755,7 +1777,7 @@ function Workspace() {
                 </div>
                 <div className="field year-select-field">
                   <label htmlFor="year-to">{t.yearToLabel}</label>
-                  <select id="year-to" value={requestYearTo} onChange={(e) => setRequestYearTo(e.target.value)}>
+                    <select id="year-to" value={requestYearTo} dir="ltr" onChange={(e) => setRequestYearTo(e.target.value)}>
                     <option value="">{t.yearSelectPlaceholder}</option>
                     {yearOptions.map((year) => (
                       <option key={year} value={year} disabled={!!requestYearFrom && Number(year) < Number(requestYearFrom)}>
@@ -1782,7 +1804,7 @@ function Workspace() {
           <div className="card-head">
             <div>
               <h2 className="card-title">{t.bankTitle}</h2>
-              <p className="card-note">{t.bankHelp}</p>
+              <p className="card-note"><NumberedText text={t.bankHelp} /></p>
             </div>
           </div>
           <div className="bank-selection-tools">
@@ -1801,10 +1823,10 @@ function Workspace() {
             </button>
           </div>
           <div className="bank-selection-list" ref={banksSectionRef} tabIndex={-1} aria-label={t.bankTitle}>
-            <h3 className="bank-group-title">{isDemoMode ? t.demoLocalBanksLabel : t.localBanksLabel}</h3>
+            <h3 className="bank-group-title"><NumberedText text={isDemoMode ? t.demoLocalBanksLabel : t.localBanksLabel} /></h3>
             <div className="bank-grid">{activeBanks.slice(0, 10).map(renderBank)}</div>
             <details className="foreign-bank-group">
-              <summary>{isDemoMode ? t.demoForeignBanksLabel : t.foreignBanksLabel}</summary>
+              <summary><NumberedText text={isDemoMode ? t.demoForeignBanksLabel : t.foreignBanksLabel} /></summary>
               <div className="bank-grid">{activeBanks.slice(10).map(renderBank)}</div>
             </details>
             {formErrors.banks && (
@@ -2085,7 +2107,7 @@ function Workspace() {
           {t.sharesCardSteps.map((step, index) => (
             <li key={step}>
               <span className="shares-guidance-number" aria-hidden="true">
-                {rtl ? ['١', '٢', '٣'][index] : index + 1}
+                <span dir="ltr">{index + 1}</span>
               </span>
               <span>{step}</span>
             </li>
@@ -2113,12 +2135,65 @@ function Workspace() {
       ['noAccountCount', count('none')],
       ['pendingCount', count('pending')],
     ] as const;
+    const foundInquiries = inquiries.filter((q) => q.sent && q.reply === 'found');
+    const moveSharesCardToTop = foundInquiries.length === 0 && sharesGuidanceFirst;
+    const foundAccountCards = foundInquiries.flatMap((q) => {
+      const bank = bankById(q.bankId);
+      const bankAccounts = foundAccounts.filter((acc) => acc.bankRequestId === q.id);
+      const accountRows = bankAccounts.length > 0 ? bankAccounts : [null];
+      return accountRows.map((acc, index) => (
+        <article
+          className="report-account-card"
+          key={acc?.id ?? `${q.id}-unrecorded`}
+          data-testid={`row-found-account-${q.id}-${index}`}
+        >
+          <div className="report-account-head" dir={rtl ? 'rtl' : 'ltr'}>
+            <div className="report-account-bank">
+              <BankBadge bank={bank} rtl={rtl} />
+              <span className="bank-name" title={rtl ? bank.ar : bank.en}>{rtl ? bank.ar : bank.en}</span>
+            </div>
+            <span className="status-pill found">{t.shortFound}</span>
+          </div>
+          {acc?.balance ? (
+            <strong className="report-account-amount" dir="ltr">
+              {formatBalance(acc.balance, lang)}
+            </strong>
+          ) : (
+            <span className="report-account-amount-missing">{t.amountNotRecorded}</span>
+          )}
+          <div className="report-account-chips">
+            <span className="report-account-chip">
+              {acc?.accountType ? <NumberedText text={acc.accountType} /> : t.accountDetailsNotAdded}
+            </span>
+            <span className="report-account-chip">
+              {acc?.yearOpened || acc?.openedBy ? (
+                <>
+                  {acc.yearOpened && (
+                    <>
+                      {t.openedYearPrefix} <span dir="ltr">{acc.yearOpened}</span>
+                    </>
+                  )}
+                  {acc.yearOpened && acc.openedBy && ' · '}
+                  {acc.openedBy && `${t.openedByPrefix} ${t.openedByOptions[acc.openedBy]}`}
+                </>
+              ) : (
+                t.accountHistoryNotRecorded
+              )}
+            </span>
+            <span className="report-account-chip">
+              {acc ? t.accountStatusOptions[acc.accountStatus] : t.accountStatusNotRecorded}
+            </span>
+          </div>
+          <a className="report-account-claim-link" href="#claim-guidance">{t.claimStepsLink}</a>
+        </article>
+      ));
+    });
 
     if (sentCount === 0) {
       return (
         <>
           <PageHead eyebrow={t.navReport} title={t.reportTitle} subtitle={t.reportSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl} />
-          {sharesGuidanceFirst && sharesGuidanceCard('top')}
+          {moveSharesCardToTop && sharesGuidanceCard('top')}
           <div className="card">
             <div className="empty-state">
               <div className="empty-symbol">
@@ -2132,22 +2207,18 @@ function Workspace() {
               </button>
             </div>
           </div>
-          {!sharesGuidanceFirst && sharesGuidanceCard('bottom')}
+          {!moveSharesCardToTop && sharesGuidanceCard('bottom')}
         </>
       );
     }
-
-    const foundInquiries = inquiries.filter((q) => q.reply === 'found');
 
     return (
       <>
         <PageHead eyebrow={t.navReport} title={t.reportTitle} subtitle={t.reportSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl} />
 
-        {sharesGuidanceFirst && sharesGuidanceCard('top')}
-
         {isDemoMode && (
           <div className="demo-report-hero" data-testid="card-demo-report-hero">
-            <span className="demo-report-hero-title">{t.demoReportHeroTitle}</span>
+            <span className="demo-report-hero-title"><NumberedText text={t.demoReportHeroTitle} /></span>
             <strong className="demo-report-hero-amount" dir="ltr">
               {t.demoReportHeroAmount}
             </strong>
@@ -2155,142 +2226,44 @@ function Workspace() {
           </div>
         )}
 
-        <div className="content-grid">
-          <section className="card">
-            {isDemoMode ? (
-              <>
-                <div className="found-list demo-found-first" data-testid="list-found-accounts">
-                  <h2 className="card-title">{t.foundListTitle}</h2>
-                  {foundInquiries.map((q) => {
-                    const bank = bankById(q.bankId);
-                    const bankAccounts = foundAccounts.filter((acc) => acc.bankRequestId === q.id);
-                    return (
-                      <div className="bank-row" key={q.id} data-testid={`row-found-account-${q.id}`}>
-                        <BankBadge bank={bank} rtl={rtl} />
-                        <div className="bank-meta">
-                          <span className="bank-name">{rtl ? bank.ar : bank.en}</span>
-                          {bankAccounts.length > 0 && (
-                            <div className="report-found-accounts">
-                              {bankAccounts.map((acc) => (
-                                <div key={acc.id} className="report-found-account-card">
-                                  <strong>
-                                    {acc.accountType || t.accountStatusOptions[acc.accountStatus]}
-                                    {acc.balance !== '' && (
-                                      <>
-                                        {' · '}
-                                        <span dir="ltr">{formatBalance(acc.balance, lang)}</span>
-                                      </>
-                                    )}
-                                  </strong>
-                                  <span>
-                                    {t.accountStatusOptions[acc.accountStatus]}
-                                    {acc.yearOpened ? ` · ${acc.yearOpened}` : ''}
-                                    {acc.openedBy ? ` · ${t.openedByPrefix}: ${t.openedByOptions[acc.openedBy]}` : ''}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                        <span className="status-pill found">{t.found}</span>
-                      </div>
-                    );
-                  })}
-                </div>
+        {moveSharesCardToTop && sharesGuidanceCard('top')}
 
-                <div className="demo-report-stats-wrap">
-                  <h3 className="card-title">{t.inquiries}</h3>
-                  {stats.map(([key, value]) => (
-                    <div className="report-stat" key={key} data-testid={`stat-${key}`}>
-                      <div className="stat-value" dir="ltr">
-                        {value}
-                      </div>
-                      <div className="stat-label">{t[key]}</div>
-                    </div>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <>
-                <h2 className="card-title">{t.inquiries}</h2>
-                {stats.map(([key, value]) => (
-                  <div className="report-stat" key={key} data-testid={`stat-${key}`}>
-                    <div className="stat-value" dir="ltr">
-                      {value}
-                    </div>
-                    <div className="stat-label">{t[key]}</div>
-                  </div>
-                ))}
-                <div className="found-list" data-testid="list-found-accounts">
-                  <h3 className="card-title">{t.foundListTitle}</h3>
-                  {foundInquiries.length === 0 ? (
-                    <p className="card-note">{t.foundListEmpty}</p>
-                  ) : (
-                    foundInquiries.map((q) => {
-                      const bank = bankById(q.bankId);
-                      const bankAccounts = foundAccounts.filter((acc) => acc.bankRequestId === q.id);
-                      return (
-                        <div className="bank-row" key={q.id} data-testid={`row-found-account-${q.id}`}>
-                          <BankBadge bank={bank} rtl={rtl} />
-                          <div className="bank-meta">
-                            <span className="bank-name">{rtl ? bank.ar : bank.en}</span>
-                            {bankAccounts.length > 0 && (
-                              <div className="report-found-accounts">
-                                {bankAccounts.map((acc) => (
-                                  <div key={acc.id} className="report-found-account-card">
-                                    <strong>
-                                      {acc.accountType || t.accountStatusOptions[acc.accountStatus]}
-                                      {acc.balance !== '' && (
-                                        <>
-                                          {' · '}
-                                          <span dir="ltr">{formatBalance(acc.balance, lang)}</span>
-                                        </>
-                                      )}
-                                    </strong>
-                                    <span>
-                                      {t.accountStatusOptions[acc.accountStatus]}
-                                      {acc.yearOpened ? ` · ${acc.yearOpened}` : ''}
-                                      {acc.openedBy ? ` · ${t.openedByPrefix}: ${t.openedByOptions[acc.openedBy]}` : ''}
-                                    </span>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                          <span className="status-pill found">{t.found}</span>
-                        </div>
-                      );
-                    })
-                  )}
-                </div>
-              </>
-            )}
-          </section>
-          <aside>
-            <div className="card">
-              <div className="empty-symbol">
-                <Sparkles size={18} />
-              </div>
-              <h2 className="card-title">{t.nextTitle}</h2>
-              <p className="card-note" style={{ lineHeight: 1.7 }}>
-                {t.nextText}
-              </p>
-              <ol className="guidance-list">
-                {t.nextSteps.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ol>
+        <section className="report-found-list" data-testid="list-found-accounts">
+          <h2 className="card-title">{t.reportFoundTitle}</h2>
+          {foundInquiries.length === 0 ? (
+            <p className="card-note">{t.foundListEmpty}</p>
+          ) : (
+            <div className="report-account-list">{foundAccountCards}</div>
+          )}
+        </section>
+
+        {!moveSharesCardToTop && sharesGuidanceCard('bottom')}
+
+        <section className="card report-stats-card">
+          <h2 className="card-title">{t.inquiries}</h2>
+          {stats.map(([key, value]) => (
+            <div className="report-stat" key={key} data-testid={`stat-${key}`}>
+              <div className="stat-value" dir="ltr">{value}</div>
+              <div className="stat-label">{t[key]}</div>
             </div>
-            <div className="notice" style={{ marginTop: 15 }}>
-              <ShieldCheck size={18} style={{ flexShrink: 0 }} />
-              <div>
-                <strong>{t.safety}</strong>
-                <p>{t.safetyText}</p>
-              </div>
-            </div>
-          </aside>
+          ))}
+        </section>
+
+        <section className="card report-claim-guidance" id="claim-guidance">
+          <div className="empty-symbol"><Sparkles size={18} /></div>
+          <h2 className="card-title">{t.nextTitle}</h2>
+          <p className="card-note" style={{ lineHeight: 1.7 }}>{t.nextText}</p>
+          <ol className="guidance-list">
+            {t.nextSteps.map((item) => <li key={item}>{item}</li>)}
+          </ol>
+        </section>
+        <div className="notice report-safety-notice">
+          <ShieldCheck size={18} style={{ flexShrink: 0 }} />
+          <div>
+            <strong>{t.safety}</strong>
+            <p>{t.safetyText}</p>
+          </div>
         </div>
-        {!sharesGuidanceFirst && sharesGuidanceCard('bottom')}
       </>
     );
   };

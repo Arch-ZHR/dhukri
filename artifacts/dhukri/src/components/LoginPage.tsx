@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowRight, LockKeyhole } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase';
 import { mapAuthError, type Lang } from '@/lib/dhukriData';
+import { NumberedText } from '@/components/NumberedText';
 
 type AuthCopy = {
   authEyebrow: string;
@@ -179,7 +180,7 @@ export function LoginPage({ lang, rtl, copy, onBack, onSuccess }: LoginPageProps
               />
               {fieldErrors.name && (
                 <p className="error-text" id="auth-name-error" role="alert">
-                  {fieldErrors.name}
+                  <NumberedText text={fieldErrors.name} />
                 </p>
               )}
             </div>
@@ -203,7 +204,7 @@ export function LoginPage({ lang, rtl, copy, onBack, onSuccess }: LoginPageProps
             />
             {fieldErrors.email && (
               <p className="error-text" id="auth-email-error" role="alert">
-                {fieldErrors.email}
+                <NumberedText text={fieldErrors.email} />
               </p>
             )}
           </div>
@@ -213,6 +214,7 @@ export function LoginPage({ lang, rtl, copy, onBack, onSuccess }: LoginPageProps
             <input
               id="auth-password"
               type="password"
+              dir="ltr"
               value={password}
               onChange={(e) => {
                 setPassword(e.target.value);
@@ -226,14 +228,14 @@ export function LoginPage({ lang, rtl, copy, onBack, onSuccess }: LoginPageProps
             />
             {fieldErrors.password && (
               <p className="error-text" id="auth-password-error" role="alert">
-                {fieldErrors.password}
+                <NumberedText text={fieldErrors.password} />
               </p>
             )}
           </div>
 
           {formError && (
             <div className="auth-inline-error" role="alert" data-testid="text-auth-error">
-              {formError}
+              <NumberedText text={formError} />
             </div>
           )}
 

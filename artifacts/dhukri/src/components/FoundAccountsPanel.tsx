@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import type { AccountStatus, FoundAccount, OpenedBy } from '@/lib/dhukriData';
+import { NumberedText } from '@/components/NumberedText';
 
 type FoundAccountsCopy = {
   foundAccountsHeading: string;
@@ -103,12 +104,17 @@ export function FoundAccountsPanel({
             <div className="found-account-row" key={acc.id} data-testid={`row-saved-account-${acc.id}`}>
               <div className="found-account-meta">
                 <strong>
-                  {acc.accountType || copy.accountStatusOptions[acc.accountStatus]}
-                  {acc.balance !== '' && ` · ${Number(acc.balance).toFixed(3)} ${copy.currencyKd}`}
+                  {acc.accountType ? <NumberedText text={acc.accountType} /> : copy.accountStatusOptions[acc.accountStatus]}
+                  {acc.balance !== '' && (
+                    <>
+                      {' · '}
+                      <span dir="ltr">{Number(acc.balance).toFixed(3)} {copy.currencyKd}</span>
+                    </>
+                  )}
                 </strong>
                 <span>
                   {copy.accountStatusOptions[acc.accountStatus]}
-                  {acc.yearOpened ? ` · ${acc.yearOpened}` : ''}
+                  {acc.yearOpened && <> · <span dir="ltr">{acc.yearOpened}</span></>}
                   {acc.openedBy ? ` · ${copy.openedByOptions[acc.openedBy]}` : ''}
                 </span>
               </div>
@@ -175,6 +181,7 @@ export function FoundAccountsPanel({
                 id={`acc-year-${bankRequestId}`}
                 value={yearOpened}
                 onChange={(e) => setYearOpened(e.target.value)}
+                dir="ltr"
               >
                 <option value="">{copy.yearSelectPlaceholder}</option>
                 {yearOptions.map((year) => (
@@ -194,6 +201,7 @@ export function FoundAccountsPanel({
                 value={balance}
                 onChange={(e) => setBalance(e.target.value)}
                 placeholder={copy.balancePlaceholder}
+                dir="ltr"
                 data-testid={`input-account-balance-${bankRequestId}`}
               />
             </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import { demoBanks } from '@/lib/demoData';
 import type { Lang } from '@/lib/dhukriData';
+import { NumberedText } from '@/components/NumberedText';
 
 type FutureSimulationProps = {
   lang: Lang;
@@ -14,7 +15,7 @@ type FutureSimulationProps = {
 const futureCopy = {
   ar: {
     back: 'رجوع',
-    stepLabel: (step: number) => `الخطوة ${['١', '٢', '٣', '٤'][step - 1] ?? step} من ٤`,
+    stepLabel: (step: number) => `الخطوة ${step} من 4`,
     pill: 'ذُخري في المستقبل',
     s1Title: 'دوّر بكل البنوك بموافقة وحدة',
     s1Text:
@@ -47,41 +48,43 @@ const futureCopy = {
     ],
     wontSeeTitle: 'ما بنشوف',
     wontSeeItems: ['كلمات المرور أو بيانات بطاقاتك', 'أي تحويل أو حركة على فلوسك'],
-    s3Sources: 'المصادر في المحاكاة: ٢٠ بنك وهمي + سجل أسهم مركزي وهمي',
+    s3Sources: 'المصادر في المحاكاة: 20 بنك وهمي + 1 سجل أسهم مركزي وهمي',
     s3Btn: 'أوافق وابدأ البحث',
 
     s4Title: 'جاري البحث…',
     s4AskedPrefix: 'تم سؤال',
+    s4Of: 'من',
+    s4CounterSuffix: '',
     s4Waiting: 'بالانتظار',
     s4Checking: 'جاري…',
     s4Done: 'تم ✓',
     registryName: 'سجل الأسهم المركزي',
 
-    s5Title: 'لقينا لك ٣ أشياء',
+    s5Title: 'لقينا لك 3 أشياء',
     totalLabel: 'المجموع التقريبي',
-    totalAmount: '١,٦٣٩.٧٥٠ د.ك',
+    totalAmount: '1,639.750 د.ك',
     fictionalNote: 'بيانات وهمية للتوضيح فقط',
     results: [
       {
         pill: 'حساب بنكي',
         pillKind: 'bank' as const,
         name: 'بنك الشراع',
-        detail: 'حساب توفير فتحه ولي الأمر ٢٠٠٤ · راكد',
-        amount: '١,٢٤٠.٥٠٠ د.ك',
+        detail: 'حساب توفير فتحه ولي الأمر 2004 · راكد',
+        amount: '1,240.500 د.ك',
       },
       {
         pill: 'حساب بنكي',
         pillKind: 'bank' as const,
         name: 'بنك اللؤلؤ',
-        detail: 'حساب فُتح ٢٠٠٩ · راكد',
-        amount: '٣١٢.٠٠٠ د.ك',
+        detail: 'حساب فُتح 2009 · راكد',
+        amount: '312.000 د.ك',
       },
       {
         pill: 'أرباح أسهم',
         pillKind: 'dividend' as const,
         name: 'شركة الهيرات القابضة (وهمية)',
         detail: 'أرباح نقدية غير مستلمة · عبر سجل الأسهم',
-        amount: '٨٧.٢٥٠ د.ك',
+        amount: '87.250 د.ك',
       },
     ],
     s5Btn: 'ابدأ المطالبة',
@@ -134,7 +137,9 @@ const futureCopy = {
     s3Btn: 'I consent — start search',
 
     s4Title: 'Searching…',
-    s4AskedPrefix: 'Checked',
+    s4AskedPrefix: '',
+    s4Of: 'of',
+    s4CounterSuffix: 'checked',
     s4Waiting: 'Waiting',
     s4Checking: 'Checking…',
     s4Done: 'Done ✓',
@@ -261,7 +266,13 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
           {rtl ? <ArrowRight size={18} /> : <ArrowLeft size={18} />}
         </button>
         <div className="future-step-indicator" aria-label={c.stepLabel(indicatorStep)}>
-          <span className="future-step-text">{c.stepLabel(indicatorStep)}</span>
+          <span className="future-step-text" dir={rtl ? 'rtl' : 'ltr'}>
+            {rtl ? (
+              <>الخطوة <bdi dir="ltr">{indicatorStep}</bdi> من <bdi dir="ltr">4</bdi></>
+            ) : (
+              <>Step <bdi dir="ltr">{indicatorStep}</bdi> of <bdi dir="ltr">4</bdi></>
+            )}
+          </span>
           <div className="future-step-dots" aria-hidden="true">
             {[1, 2, 3, 4].map((dot) => (
               <span
@@ -387,7 +398,7 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
             </ul>
           </div>
 
-          <div className="future-beige-note">{c.s3Sources}</div>
+          <div className="future-beige-note"><NumberedText text={c.s3Sources} /></div>
 
           <button
             type="button"
@@ -406,10 +417,9 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
 
           <div className="bank-summary-navy future-search-summary">
             <strong className="bank-summary-heading">
-              {c.s4AskedPrefix}{' '}
-              <span dir="ltr">
-                {checkedCount} / {sources.length}
-              </span>
+              {c.s4AskedPrefix && `${c.s4AskedPrefix} `}
+              <span dir="ltr">{checkedCount}</span> {c.s4Of} <span dir="ltr">{sources.length}</span>
+              {c.s4CounterSuffix && ` ${c.s4CounterSuffix}`}
             </strong>
             <div
               className="progress-track navy-progress-track"
@@ -440,7 +450,7 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
 
       {step === 5 && (
         <div className="future-screen">
-          <h1 className="future-title">{c.s5Title}</h1>
+          <h1 className="future-title"><NumberedText text={c.s5Title} /></h1>
 
           <div className="future-total-card" data-testid="card-future-total">
             <span className="future-total-label">{c.totalLabel}</span>
@@ -460,7 +470,7 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
                   </strong>
                 </div>
                 <div className="future-result-name">{item.name}</div>
-                <div className="future-result-detail">{item.detail}</div>
+                <div className="future-result-detail"><NumberedText text={item.detail} /></div>
               </div>
             ))}
           </div>
@@ -484,7 +494,7 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
             <ol className="future-claim-list">
               {c.s6Steps.map((item, idx) => (
                 <li key={item}>
-                  <span className="step-no">{idx + 1}</span>
+                  <span className="shares-guidance-number"><span dir="ltr">{idx + 1}</span></span>
                   <span>{item}</span>
                 </li>
               ))}

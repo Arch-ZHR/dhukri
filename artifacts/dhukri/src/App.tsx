@@ -46,6 +46,7 @@ import { createNouraDemoState, demoBanks, realBanks, type BankInfo } from '@/lib
 import { LoginPage } from '@/components/LoginPage';
 import { FoundAccountsPanel } from '@/components/FoundAccountsPanel';
 import { FutureSimulation } from '@/components/FutureSimulation';
+import { DanahHelper, type DanahFormFill } from '@/components/DanahHelper';
 import { NumberedText } from '@/components/NumberedText';
 
 type Inquiry = {
@@ -1040,6 +1041,7 @@ function Workspace() {
   const nameInputRef = useRef<HTMLInputElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
   const banksSectionRef = useRef<HTMLDivElement>(null);
+  const requestFormRef = useRef<HTMLFormElement>(null);
   const isDemoModeRef = useRef(isDemoMode);
   isDemoModeRef.current = isDemoMode;
 
@@ -1690,10 +1692,23 @@ function Workspace() {
       setPath('/banks');
     };
 
+    const applyDanahFill = (values: DanahFormFill) => {
+      setRequestOpenedBy(values.openedBy);
+      setRequestYearFrom(values.yearFrom);
+      setRequestYearTo(values.yearTo);
+      if (values.sharesHint) {
+        setRequestSharesHint(values.sharesHint);
+      }
+      window.setTimeout(() => {
+        requestFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    };
+
     return (
       <>
         <PageHead eyebrow={t.navRequest} title={t.requestTitle} subtitle={t.requestSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl} />
-        <form className="card form-card" onSubmit={submit} noValidate>
+        <DanahHelper lang={lang} rtl={rtl} onFillForm={applyDanahFill} />
+        <form ref={requestFormRef} className="card form-card" onSubmit={submit} noValidate>
           <div className="card-head">
             <div>
               <h2 className="card-title">{t.details}</h2>

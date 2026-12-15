@@ -44,6 +44,7 @@ import {
 import { createNouraDemoState, demoBanks, realBanks, type BankInfo } from '@/lib/demoData';
 import { LoginPage } from '@/components/LoginPage';
 import { FoundAccountsPanel } from '@/components/FoundAccountsPanel';
+import { FutureSimulation } from '@/components/FutureSimulation';
 
 type Inquiry = {
   id: string;
@@ -55,6 +56,42 @@ type Inquiry = {
   reply: Reply;
 };
 
+type SavedDemoSession = {
+  profile: Profile;
+  inquiries: Inquiry[];
+  foundAccounts: FoundAccount[];
+};
+
+const DEMO_STORAGE_KEY = 'dhukri-noura-demo-v1';
+
+function readDemoSession(): SavedDemoSession | null {
+  try {
+    const raw = sessionStorage.getItem(DEMO_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SavedDemoSession;
+    if (!parsed || !Array.isArray(parsed.inquiries)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeDemoSession(data: SavedDemoSession) {
+  try {
+    sessionStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    /* sessionStorage may be unavailable */
+  }
+}
+
+function clearDemoSession() {
+  try {
+    sessionStorage.removeItem(DEMO_STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 const queryClient = new QueryClient();
 const yearOptions = Array.from({ length: new Date().getFullYear() - 1979 }, (_, index) => String(1980 + index));
 
@@ -65,6 +102,7 @@ const copy = {
     navBanks: 'المتابعة',
     navReport: 'التقرير',
     navHow: 'كيف يشتغل',
+    navFuture: 'المستقبل',
     waitingCountLabel: 'بنوك بانتظار الرد',
     lang: 'English',
     pageTitle: 'ذُخري | خيط يوصلك لحقّك',
@@ -75,12 +113,18 @@ const copy = {
     start: 'ابدأ البحث',
     demo: 'شوف تجربة نورة',
     demoBanner: 'تجربة نورة · بنوك وهمية للتوضيح فقط',
-    demoNotice: 'هذه تجربة باسم نورة ببنوك وهمية للتوضيح فقط؛ لن يُحفظ شيء.',
+    exitDemo: 'خروج من التجربة',
     demoReportCta: 'شوف تقرير نورة',
+    demoReportHeroTitle: 'لقينا لنورة حسابين',
+    demoReportHeroAmount: '١,٥٥٢.٥٠٠ د.ك',
+    demoReportHeroNote: 'بيانات وهمية للتوضيح',
+    futureBanner: 'نموذج توضيحي · محاكاة لذُخري بعد الربط مع البنوك',
+    futureCardTitle: 'شوف ذُخري في المستقبل',
+    futureCardSubtitle: 'محاكاة: كيف يشتغل ذُخري لما يرتبط بالبنوك',
     statLead: 'في بنوك الكويت حسابات منسية بقيمة',
     statNumber: '٩٠ مليون د.ك',
     statDesc: 'أغلبها حسابات فُتحت لأطفال، وأصحابها ما يدرون عنها.',
-    statSource: 'Source: Arab Times, Dec 2023',
+    statSource: 'Banking sources via Al-Rai / Arab Times, Dec 2023',
     trustPasswords: 'بدون كلمات مرور',
     trustMoney: 'ما ننقل أي فلوس',
     trustMade: 'مصمم للكويت',
@@ -166,7 +210,6 @@ const copy = {
     viewLetter: 'عرض الخطاب',
     hideLetter: 'إخفاء الخطاب',
     downloadAll: 'تنزيل كل الخطابات',
-    trackerHeading: 'وصلت ردود',
     shortFound: 'وُجد حساب',
     shortWaiting: 'بانتظار',
     shortMore: 'يطلبون معلومات',
@@ -294,6 +337,7 @@ const copy = {
     navBanks: 'Tracker',
     navReport: 'Report',
     navHow: 'How it works',
+    navFuture: 'The future',
     waitingCountLabel: 'banks waiting for a reply',
     lang: 'العربية',
     pageTitle: "Dhukri | The thread back to what's yours",
@@ -304,12 +348,18 @@ const copy = {
     start: 'Start my search',
     demo: "See Noura's demo",
     demoBanner: "Noura's demo · fictional banks for illustration only",
-    demoNotice: "Viewing Noura's demo with fictional banks for illustration only; nothing is saved.",
+    exitDemo: 'Exit demo',
     demoReportCta: "See Noura's report",
+    demoReportHeroTitle: 'We found 2 accounts for Noura',
+    demoReportHeroAmount: 'KD 1,552.500',
+    demoReportHeroNote: 'Fictional data for illustration only',
+    futureBanner: 'Demo prototype · a simulation of Dhukri once connected to banks',
+    futureCardTitle: 'See Dhukri: the future',
+    futureCardSubtitle: 'Simulation: how Dhukri works once connected to banks',
     statLead: 'Forgotten accounts in Kuwaiti banks total',
     statNumber: 'KD 90 million',
     statDesc: "Mostly accounts opened for children, and their owners don't know they exist.",
-    statSource: 'Source: Arab Times, Dec 2023',
+    statSource: 'Banking sources via Al-Rai / Arab Times, Dec 2023',
     trustPasswords: 'No passwords',
     trustMoney: 'We never move money',
     trustMade: 'Made for Kuwait',
@@ -395,7 +445,6 @@ const copy = {
     viewLetter: 'View letter',
     hideLetter: 'Hide letter',
     downloadAll: 'Download all letters',
-    trackerHeading: 'Responses tracked',
     shortFound: 'Found',
     shortWaiting: 'Waiting',
     shortMore: 'More info',
@@ -611,6 +660,7 @@ function Shell({
   user,
   firstName,
   isDemoMode,
+  onExitDemo,
   onLogout,
   children,
 }: {
@@ -621,6 +671,7 @@ function Shell({
   user: User | null;
   firstName: string;
   isDemoMode: boolean;
+  onExitDemo: () => void;
   onLogout: () => void;
   children: ReactNode;
 }) {
@@ -657,6 +708,7 @@ function Shell({
     { href: '/banks', label: t.navBanks },
     { href: '/report', label: t.navReport },
     { href: '/how-it-works', label: t.navHow },
+    { href: '/future', label: t.navFuture },
   ];
 
   const mobileNav = [
@@ -665,7 +717,8 @@ function Shell({
     { href: '/report', label: t.navReport, icon: <FileText size={19} /> },
   ];
 
-  const showMobileNav = path !== '/' && path !== '/login';
+  const isFutureRoute = path === '/future';
+  const showMobileNav = path !== '/' && path !== '/login' && !isFutureRoute;
 
   return (
     <div className={`app-shell ${showMobileNav ? 'has-mobile-nav' : ''}`} dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
@@ -755,11 +808,24 @@ function Shell({
         </div>
         <Sadu />
       </header>
-      {isDemoMode && path !== '/' && (
-        <div className="demo-gold-banner" role="status" data-testid="banner-noura-demo">
+      {isFutureRoute ? (
+        <div className="demo-gold-banner" role="status" data-testid="banner-future-simulation">
           <Sparkles size={15} aria-hidden="true" />
-          <span>{t.demoBanner}</span>
+          <span>{t.futureBanner}</span>
         </div>
+      ) : (
+        isDemoMode &&
+        path !== '/' && (
+          <div className="demo-gold-banner" role="status" data-testid="banner-noura-demo">
+            <span className="demo-banner-text">
+              <Sparkles size={15} aria-hidden="true" />
+              <span>{t.demoBanner}</span>
+            </span>
+            <button type="button" className="demo-exit-link" onClick={onExitDemo} data-testid="button-exit-demo">
+              {t.exitDemo}
+            </button>
+          </div>
+        )
       )}
       {notice && (
         <div className="toast-message" role="status" aria-live="polite" data-testid="status-toast">
@@ -865,11 +931,12 @@ function Workspace() {
     }
   };
 
+  const initialDemo = readDemoSession();
   const [user, setUser] = useState<User | null>(null);
-  const [isDemoMode, setIsDemoMode] = useState(false);
-  const [profile, setProfile] = useState<Profile>(emptyProfile);
-  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
-  const [foundAccounts, setFoundAccounts] = useState<FoundAccount[]>([]);
+  const [isDemoMode, setIsDemoMode] = useState<boolean>(() => initialDemo !== null);
+  const [profile, setProfile] = useState<Profile>(() => initialDemo?.profile ?? emptyProfile);
+  const [inquiries, setInquiries] = useState<Inquiry[]>(() => initialDemo?.inquiries ?? []);
+  const [foundAccounts, setFoundAccounts] = useState<FoundAccount[]>(() => initialDemo?.foundAccounts ?? []);
 
   const [requestName, setRequestName] = useState('');
   const [requestEmail, setRequestEmail] = useState('');
@@ -883,6 +950,7 @@ function Workspace() {
 
   const [notice, setNotice] = useState('');
   const [printingId, setPrintingId] = useState<string | null>(null);
+  const [expandedBankId, setExpandedBankId] = useState<string | null>(null);
   const [openLetterId, setOpenLetterId] = useState<string | null>(null);
 
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -921,6 +989,13 @@ function Workspace() {
     },
     [activeBanks],
   );
+
+  // Persist Noura demo state in sessionStorage (never Supabase)
+  useEffect(() => {
+    if (isDemoMode) {
+      writeDemoSession({ profile, inquiries, foundAccounts });
+    }
+  }, [isDemoMode, profile, inquiries, foundAccounts]);
 
   const goBack = () => {
     const previousPath = routeHistoryRef.current.pop() || '/';
@@ -1034,6 +1109,8 @@ function Workspace() {
     window.scrollTo(0, 0);
     setConfirmDeleteOpen(false);
     setDeleteError('');
+    setExpandedBankId(null);
+    setOpenLetterId(null);
   }, [path]);
 
   useEffect(() => {
@@ -1183,12 +1260,30 @@ function Workspace() {
     }
   };
 
+  const exitDemo = () => {
+    clearDemoSession();
+    setIsDemoMode(false);
+    isDemoModeRef.current = false;
+    setExpandedBankId(null);
+    setOpenLetterId(null);
+    if (user) {
+      void hydrateFromSupabase(user);
+    } else {
+      setProfile(emptyProfile);
+      setInquiries([]);
+      setFoundAccounts([]);
+    }
+    setPath('/');
+  };
+
   const handleLogout = async () => {
+    clearDemoSession();
     if (supabase) {
       await supabase.auth.signOut();
     }
     setUser(null);
     setIsDemoMode(false);
+    isDemoModeRef.current = false;
     setProfile(emptyProfile);
     setInquiries([]);
     setFoundAccounts([]);
@@ -1263,6 +1358,7 @@ function Workspace() {
   };
 
   const startSearch = () => {
+    clearDemoSession();
     if (user) {
       if (isDemoMode) {
         setIsDemoMode(false);
@@ -1292,20 +1388,20 @@ function Workspace() {
     setIsDemoMode(true);
     isDemoModeRef.current = true;
     const demo = createNouraDemoState(lang);
+    const builtInquiries: Inquiry[] = demo.inquiries.map((item) => {
+      const bank = demoBanks.find((b) => b.id === item.bankId)!;
+      return {
+        ...item,
+        letterLanguage: lang,
+        letter: makeLetter(bank, demo.profile),
+      };
+    });
     setProfile(demo.profile);
-    setInquiries(
-      demo.inquiries.map((item) => {
-        const bank = demoBanks.find((b) => b.id === item.bankId)!;
-        return {
-          ...item,
-          letterLanguage: lang,
-          letter: makeLetter(bank, demo.profile),
-        };
-      }),
-    );
+    setInquiries(builtInquiries);
     setFoundAccounts(demo.foundAccounts);
+    setExpandedBankId(null);
     setOpenLetterId(null);
-    showNotice(t.demoNotice);
+    writeDemoSession({ profile: demo.profile, inquiries: builtInquiries, foundAccounts: demo.foundAccounts });
     setPath('/banks');
   };
 
@@ -1335,6 +1431,15 @@ function Workspace() {
               {t.demo}
             </button>
           </div>
+          <Link href="/future" className="future-entry-card" data-testid="link-future-entry">
+            <div className="future-entry-text">
+              <strong>{t.futureCardTitle}</strong>
+              <span>{t.futureCardSubtitle}</span>
+            </div>
+            <span className="future-entry-arrow" aria-hidden="true">
+              {rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+            </span>
+          </Link>
           <div className="hero-trust-ticks" aria-label={rtl ? 'معلومات الثقة' : 'Trust information'}>
             <span className="hero-trust-tick">
               <Check size={14} aria-hidden="true" />
@@ -1632,7 +1737,7 @@ function Workspace() {
           </div>
           <div className="bank-selection-tools">
             <p className="selection-count">
-              {selectedBanks.length} {t.selected}
+              <span dir="ltr">{selectedBanks.length}</span> {t.selected}
             </p>
             <button
               className="text-link selection-toggle"
@@ -1684,6 +1789,14 @@ function Workspace() {
     const totalCount = Math.max(inquiries.length, activeBanks.length);
     const replyOptions: Reply[] = ['found', 'none', 'more'];
 
+    const toggleExpand = (id: string) => {
+      setExpandedBankId((prev) => {
+        const next = prev === id ? null : id;
+        if (next !== id) setOpenLetterId(null);
+        return next;
+      });
+    };
+
     return (
       <>
         <PageHead eyebrow={t.navBanks} title={t.banksTitle} subtitle={t.banksSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl} />
@@ -1691,19 +1804,33 @@ function Workspace() {
           <section className="bank-summary-navy" aria-label={t.banksTitle} data-testid="card-tracker-summary">
             <div className="bank-summary-top">
               <div>
-                <strong className="bank-summary-heading">
-                  {rtl
-                    ? `${t.trackerHeading} ${sentCount} / ${totalCount}`
-                    : `${sentCount} / ${totalCount} ${t.trackerHeading}`}
+                <strong className="bank-summary-heading" data-testid="text-tracker-heading">
+                  {rtl ? (
+                    <>
+                      وصلت ردود <span dir="ltr">{sentCount}</span> من <span dir="ltr">{totalCount}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span dir="ltr">{sentCount}</span> of <span dir="ltr">{totalCount}</span> replied
+                    </>
+                  )}
                 </strong>
                 <div className="bank-summary-counts" data-testid="text-tracker-counts">
-                  <span>{foundCount} {t.shortFound}</span>
+                  <span>
+                    <span dir="ltr">{foundCount}</span> {t.shortFound}
+                  </span>
                   <span aria-hidden="true">·</span>
-                  <span>{waitingCount} {t.shortWaiting}</span>
+                  <span>
+                    <span dir="ltr">{waitingCount}</span> {t.shortWaiting}
+                  </span>
                   <span aria-hidden="true">·</span>
-                  <span>{moreCount} {t.shortMore}</span>
+                  <span>
+                    <span dir="ltr">{moreCount}</span> {t.shortMore}
+                  </span>
                   <span aria-hidden="true">·</span>
-                  <span>{noneCount} {t.shortNone}</span>
+                  <span>
+                    <span dir="ltr">{noneCount}</span> {t.shortNone}
+                  </span>
                 </div>
               </div>
               <button className="button secondary summary-download-btn" onClick={downloadAllLetters} data-testid="button-download-all">
@@ -1742,103 +1869,119 @@ function Workspace() {
             {inquiries.map((q) => {
               const bank = bankById(q.bankId);
               const status = statusFor(q);
-              const isOpen = openLetterId === q.id;
+              const isExpanded = expandedBankId === q.id || printingId === q.id;
+              const isLetterOpen = openLetterId === q.id || printingId === q.id;
               const bankFoundAccounts = foundAccounts.filter((acc) => acc.bankRequestId === q.id);
+
               return (
                 <article
-                  className={`card bank-request-card print-target ${printingId === q.id ? 'is-printing' : ''}`}
+                  className={`card bank-compact-card print-target ${isExpanded ? 'is-expanded' : ''} ${printingId === q.id ? 'is-printing' : ''}`}
                   key={q.id}
                   data-testid={`card-bank-inquiry-${q.id}`}
                 >
-                  <div className="bank-request-summary">
+                  <button
+                    type="button"
+                    className="bank-row-trigger"
+                    onClick={() => toggleExpand(q.id)}
+                    aria-expanded={isExpanded}
+                    data-testid={`button-expand-bank-${q.id}`}
+                  >
                     <BankBadge bank={bank} rtl={rtl} />
                     <div className="bank-meta">
                       <div className="bank-name">{rtl ? bank.ar : bank.en}</div>
                       {q.sent && q.sentAt && (
                         <div className="sent-date-note">
-                          {t.sentOnLabel}: {formatDate(q.sentAt)}
+                          {t.sentOnLabel}: <span dir="ltr">{formatDate(q.sentAt)}</span>
                         </div>
                       )}
                     </div>
                     <span className={`status-pill ${status.kind}`}>{status.label}</span>
-                  </div>
-                  <div className="bank-actions">
-                    <button
-                      className="button secondary small"
-                      onClick={() => setOpenLetterId(isOpen ? null : q.id)}
-                      aria-expanded={isOpen}
-                      data-testid={`button-view-letter-${q.id}`}
-                    >
-                      {isOpen ? t.hideLetter : t.viewLetter}
-                    </button>
-                    <button
-                      className="button secondary small"
-                      onClick={() => void copyLetter(q.letter)}
-                      data-testid={`button-copy-letter-${q.id}`}
-                    >
-                      <Clipboard size={14} />
-                      {t.copy}
-                    </button>
-                    {!q.sent && (
-                      <button
-                        className="button small"
-                        onClick={() => void handleMarkSent(q)}
-                        data-testid={`button-mark-sent-${q.id}`}
-                      >
-                        <Check size={14} />
-                        {t.markSent}
-                      </button>
-                    )}
-                  </div>
-                  {isOpen && (
-                    <div className="bank-letter-panel">
-                      <p className="card-note">{t.letterHint}</p>
-                      <div
-                        className="letter-paper"
-                        dir={q.letterLanguage === 'ar' ? 'rtl' : 'ltr'}
-                        lang={q.letterLanguage}
-                        data-testid={`text-letter-${q.id}`}
-                      >
-                        {q.letter}
-                      </div>
-                      <div className="letter-toolbar">
+                    <ChevronDown size={17} className={`bank-chevron ${isExpanded ? 'open' : ''}`} aria-hidden="true" />
+                  </button>
+
+                  {isExpanded && (
+                    <div className="bank-expanded-body">
+                      <div className="bank-actions">
                         <button
                           className="button secondary small"
-                          onClick={() => printLetter(q.id)}
-                          data-testid={`button-print-letter-${q.id}`}
+                          onClick={() => setOpenLetterId(isLetterOpen ? null : q.id)}
+                          aria-expanded={isLetterOpen}
+                          data-testid={`button-view-letter-${q.id}`}
                         >
-                          <Printer size={14} />
-                          {t.print}
+                          {isLetterOpen ? t.hideLetter : t.viewLetter}
                         </button>
-                      </div>
-                    </div>
-                  )}
-                  {q.sent && (
-                    <div className="reply-actions">
-                      <span className="reply-label">{t.replyLabel}</span>
-                      <div className="reply-choices">
-                        {replyOptions.map((reply) => (
+                        <button
+                          className="button secondary small"
+                          onClick={() => void copyLetter(q.letter)}
+                          data-testid={`button-copy-letter-${q.id}`}
+                        >
+                          <Clipboard size={14} />
+                          {t.copy}
+                        </button>
+                        {!q.sent && (
                           <button
-                            key={reply}
-                            type="button"
-                            className={`reply-choice ${reply} ${q.reply === reply ? 'active' : ''}`}
-                            aria-pressed={q.reply === reply}
-                            onClick={() => void handleUpdateReply(q, reply)}
-                            data-testid={`button-reply-${q.id}-${reply}`}
+                            className="button small"
+                            onClick={() => void handleMarkSent(q)}
+                            data-testid={`button-mark-sent-${q.id}`}
                           >
-                            {t[reply]}
+                            <Check size={14} />
+                            {t.markSent}
                           </button>
-                        ))}
+                        )}
                       </div>
-                      {q.reply === 'found' && (
-                        <FoundAccountsPanel
-                          bankRequestId={q.id}
-                          accounts={bankFoundAccounts}
-                          yearOptions={yearOptions}
-                          copy={t}
-                          onAdd={handleAddFoundAccount}
-                          onDelete={handleDeleteFoundAccount}
-                        />
+
+                      {isLetterOpen && (
+                        <div className="bank-letter-panel">
+                          <p className="card-note">{t.letterHint}</p>
+                          <div
+                            className="letter-paper"
+                            dir={q.letterLanguage === 'ar' ? 'rtl' : 'ltr'}
+                            lang={q.letterLanguage}
+                            data-testid={`text-letter-${q.id}`}
+                          >
+                            {q.letter}
+                          </div>
+                          <div className="letter-toolbar">
+                            <button
+                              className="button secondary small"
+                              onClick={() => printLetter(q.id)}
+                              data-testid={`button-print-letter-${q.id}`}
+                            >
+                              <Printer size={14} />
+                              {t.print}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {q.sent && (
+                        <div className="reply-actions">
+                          <span className="reply-label">{t.replyLabel}</span>
+                          <div className="reply-choices">
+                            {replyOptions.map((reply) => (
+                              <button
+                                key={reply}
+                                type="button"
+                                className={`reply-choice ${reply} ${q.reply === reply ? 'active' : ''}`}
+                                aria-pressed={q.reply === reply}
+                                onClick={() => void handleUpdateReply(q, reply)}
+                                data-testid={`button-reply-${q.id}-${reply}`}
+                              >
+                                {t[reply]}
+                              </button>
+                            ))}
+                          </div>
+                          {q.reply === 'found' && (
+                            <FoundAccountsPanel
+                              bankRequestId={q.id}
+                              accounts={bankFoundAccounts}
+                              yearOptions={yearOptions}
+                              copy={t}
+                              onAdd={handleAddFoundAccount}
+                              onDelete={handleDeleteFoundAccount}
+                            />
+                          )}
+                        </div>
                       )}
                     </div>
                   )}
@@ -1882,6 +2025,7 @@ function Workspace() {
       ['noAccountCount', count('none')],
       ['pendingCount', count('pending')],
     ] as const;
+
     if (sentCount === 0) {
       return (
         <>
@@ -1902,26 +2046,30 @@ function Workspace() {
         </>
       );
     }
+
+    const foundInquiries = inquiries.filter((q) => q.reply === 'found');
+
     return (
       <>
         <PageHead eyebrow={t.navReport} title={t.reportTitle} subtitle={t.reportSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl} />
+
+        {isDemoMode && (
+          <div className="demo-report-hero" data-testid="card-demo-report-hero">
+            <span className="demo-report-hero-title">{t.demoReportHeroTitle}</span>
+            <strong className="demo-report-hero-amount" dir="ltr">
+              {t.demoReportHeroAmount}
+            </strong>
+            <span className="demo-report-hero-note">{t.demoReportHeroNote}</span>
+          </div>
+        )}
+
         <div className="content-grid">
           <section className="card">
-            <h2 className="card-title">{t.inquiries}</h2>
-            {stats.map(([key, value]) => (
-              <div className="report-stat" key={key} data-testid={`stat-${key}`}>
-                <div className="stat-value">{value}</div>
-                <div className="stat-label">{t[key]}</div>
-              </div>
-            ))}
-            <div className="found-list" data-testid="list-found-accounts">
-              <h3 className="card-title">{t.foundListTitle}</h3>
-              {inquiries.filter((q) => q.reply === 'found').length === 0 ? (
-                <p className="card-note">{t.foundListEmpty}</p>
-              ) : (
-                inquiries
-                  .filter((q) => q.reply === 'found')
-                  .map((q) => {
+            {isDemoMode ? (
+              <>
+                <div className="found-list demo-found-first" data-testid="list-found-accounts">
+                  <h2 className="card-title">{t.foundListTitle}</h2>
+                  {foundInquiries.map((q) => {
                     const bank = bankById(q.bankId);
                     const bankAccounts = foundAccounts.filter((acc) => acc.bankRequestId === q.id);
                     return (
@@ -1935,7 +2083,12 @@ function Workspace() {
                                 <div key={acc.id} className="report-found-account-card">
                                   <strong>
                                     {acc.accountType || t.accountStatusOptions[acc.accountStatus]}
-                                    {acc.balance !== '' ? ` · ${formatBalance(acc.balance, lang)}` : ''}
+                                    {acc.balance !== '' && (
+                                      <>
+                                        {' · '}
+                                        <span dir="ltr">{formatBalance(acc.balance, lang)}</span>
+                                      </>
+                                    )}
                                   </strong>
                                   <span>
                                     {t.accountStatusOptions[acc.accountStatus]}
@@ -1950,9 +2103,76 @@ function Workspace() {
                         <span className="status-pill found">{t.found}</span>
                       </div>
                     );
-                  })
-              )}
-            </div>
+                  })}
+                </div>
+
+                <div className="demo-report-stats-wrap">
+                  <h3 className="card-title">{t.inquiries}</h3>
+                  {stats.map(([key, value]) => (
+                    <div className="report-stat" key={key} data-testid={`stat-${key}`}>
+                      <div className="stat-value" dir="ltr">
+                        {value}
+                      </div>
+                      <div className="stat-label">{t[key]}</div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 className="card-title">{t.inquiries}</h2>
+                {stats.map(([key, value]) => (
+                  <div className="report-stat" key={key} data-testid={`stat-${key}`}>
+                    <div className="stat-value" dir="ltr">
+                      {value}
+                    </div>
+                    <div className="stat-label">{t[key]}</div>
+                  </div>
+                ))}
+                <div className="found-list" data-testid="list-found-accounts">
+                  <h3 className="card-title">{t.foundListTitle}</h3>
+                  {foundInquiries.length === 0 ? (
+                    <p className="card-note">{t.foundListEmpty}</p>
+                  ) : (
+                    foundInquiries.map((q) => {
+                      const bank = bankById(q.bankId);
+                      const bankAccounts = foundAccounts.filter((acc) => acc.bankRequestId === q.id);
+                      return (
+                        <div className="bank-row" key={q.id} data-testid={`row-found-account-${q.id}`}>
+                          <BankBadge bank={bank} rtl={rtl} />
+                          <div className="bank-meta">
+                            <span className="bank-name">{rtl ? bank.ar : bank.en}</span>
+                            {bankAccounts.length > 0 && (
+                              <div className="report-found-accounts">
+                                {bankAccounts.map((acc) => (
+                                  <div key={acc.id} className="report-found-account-card">
+                                    <strong>
+                                      {acc.accountType || t.accountStatusOptions[acc.accountStatus]}
+                                      {acc.balance !== '' && (
+                                        <>
+                                          {' · '}
+                                          <span dir="ltr">{formatBalance(acc.balance, lang)}</span>
+                                        </>
+                                      )}
+                                    </strong>
+                                    <span>
+                                      {t.accountStatusOptions[acc.accountStatus]}
+                                      {acc.yearOpened ? ` · ${acc.yearOpened}` : ''}
+                                      {acc.openedBy ? ` · ${t.openedByPrefix}: ${t.openedByOptions[acc.openedBy]}` : ''}
+                                    </span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <span className="status-pill found">{t.found}</span>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </>
+            )}
           </section>
           <aside>
             <div className="card">
@@ -2089,6 +2309,7 @@ function Workspace() {
   );
 
   const handleAuthSuccess = (mode: 'login' | 'signup') => {
+    clearDemoSession();
     setIsDemoMode(false);
     isDemoModeRef.current = false;
     showNotice(mode === 'signup' ? t.authCreatedToast : t.authWelcomeToast);
@@ -2105,12 +2326,24 @@ function Workspace() {
         user={user}
         firstName={getFirstName(user, profile.name)}
         isDemoMode={isDemoMode}
+        onExitDemo={exitDemo}
         onLogout={() => void handleLogout()}
       >
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/login">
             {() => <LoginPage lang={lang} rtl={rtl} copy={t} onBack={goBack} onSuccess={handleAuthSuccess} />}
+          </Route>
+          <Route path="/future">
+            {() => (
+              <FutureSimulation
+                lang={lang}
+                rtl={rtl}
+                onExitBack={goBack}
+                onGoRequest={() => setPath('/request')}
+                onGoHome={() => setPath('/')}
+              />
+            )}
           </Route>
           <Route path="/request" component={Request} />
           <Route path="/banks" component={BanksPage} />

@@ -5,11 +5,13 @@ export type Reply = 'pending' | 'found' | 'none' | 'more';
 export type DbBankStatus = 'not_sent' | 'waiting' | 'found' | 'nothing' | 'more_info';
 export type AccountStatus = 'active' | 'dormant' | 'closed';
 export type OpenedBy = 'father' | 'mother' | 'grandfather' | 'grandmother' | 'relative' | 'myself' | 'unsure';
+export type SharesHint = 'yes' | 'unsure' | 'no';
 
 export type Profile = {
   name: string;
   email: string;
   openedBy: OpenedBy | '';
+  sharesHint: SharesHint | '';
   yearFrom: string;
   yearTo: string;
   letterLanguage: Lang;
@@ -32,6 +34,7 @@ export type DbRequestRow = {
   contact_email: string | null;
   letter_language: Lang;
   opened_by: OpenedBy | null;
+  shares_hint: SharesHint | null;
   year_from: number | null;
   year_to: number | null;
   created_at: string;
@@ -127,6 +130,7 @@ export async function saveRequestProfile(userId: string, profile: Profile) {
     contact_email: profile.email || null,
     letter_language: profile.letterLanguage,
     opened_by: profile.openedBy || null,
+    shares_hint: profile.sharesHint || null,
     year_from: profile.yearFrom ? Number(profile.yearFrom) : null,
     year_to: profile.yearTo ? Number(profile.yearTo) : null,
     updated_at: new Date().toISOString(),

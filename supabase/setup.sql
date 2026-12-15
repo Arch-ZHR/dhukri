@@ -22,12 +22,16 @@ create table if not exists public.requests (
   contact_email text,
   letter_language text not null default 'ar' check (letter_language in ('ar', 'en')),
   opened_by text check (opened_by in ('father', 'mother', 'grandfather', 'grandmother', 'relative', 'myself', 'unsure')),
+  shares_hint text,
   year_from integer check (year_from is null or (year_from >= 1980 and year_from <= 2100)),
   year_to integer check (year_to is null or (year_to >= 1980 and year_to <= 2100)),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint requests_year_order check (year_from is null or year_to is null or year_to >= year_from)
 );
+
+alter table public.requests
+  add column if not exists shares_hint text;
 
 -- 2. bank_requests: one row per selected bank per user
 create table if not exists public.bank_requests (

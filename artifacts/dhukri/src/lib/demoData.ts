@@ -71,6 +71,7 @@ export function createNouraDemoState(lang: Lang): {
     name: lang === 'ar' ? 'نورة العبدالله' : 'Noura Al-Abdullah',
     email: 'noura@example.com',
     openedBy: 'father',
+    sharesHint: 'unsure',
     yearFrom: '2003',
     yearTo: '2010',
     letterLanguage: lang,

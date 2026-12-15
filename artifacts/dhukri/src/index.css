@@ -682,6 +682,93 @@ button { cursor: pointer; }
 .report-found-account-card strong { display: block; font-size: 13px; color: #0F1B33; }
 .report-found-account-card span { display: block; font-size: 12px; color: #5b4d34; margin-top: 2px; }
 
+/* Shares & dividends guidance */
+.shares-guidance-card {
+  background: #0F1B33;
+  color: #F5EBDD;
+  border: 1px solid rgba(201,163,91,.42);
+  border-radius: 18px;
+  padding: 24px;
+  margin: 0 0 20px;
+  box-shadow: 0 12px 28px rgba(15,27,51,.12);
+}
+.shares-guidance-card.bottom { margin: 20px 0 0; }
+.shares-guidance-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: #182847;
+  color: #C9A35B;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.shares-guidance-title {
+  margin: 0 0 9px;
+  color: #F5EBDD;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.shares-guidance-text {
+  margin: 0;
+  color: #d8dee9;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.shares-guidance-steps {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.shares-guidance-steps li {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  color: #F5EBDD;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.shares-guidance-number {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: #C9A35B;
+  color: #0F1B33;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+.shares-guidance-link {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #C9A35B;
+  border-radius: 9px;
+  padding: 0 15px;
+  color: #C9A35B;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .18s, color .18s;
+}
+.shares-guidance-link:hover { background: #C9A35B; color: #0F1B33; }
+.shares-guidance-source {
+  margin: 13px 0 0;
+  color: #a7b1c2;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
 /* Auth & Danger Zone */
 .auth-card { max-width: 480px; margin: 0 auto; }
 .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; background: #F5EBDD; border-radius: 10px; margin-bottom: 20px; }
@@ -942,6 +1029,7 @@ button { cursor: pointer; }
   .step-card { padding: 16px; }
   .content-grid { grid-template-columns: 1fr; }
   .card { padding: 18px; }
+  .shares-guidance-card { padding: 19px 17px; }
   .bank-compact-card { padding: 0; }
   .form-grid { grid-template-columns: 1fr; gap: 15px; }
   .field.full { grid-column: auto; }

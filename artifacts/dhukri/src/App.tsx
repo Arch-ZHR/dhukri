@@ -40,6 +40,7 @@ import {
   type OpenedBy,
   type Profile,
   type Reply,
+  type SharesHint,
 } from '@/lib/dhukriData';
 import { createNouraDemoState, demoBanks, realBanks, type BankInfo } from '@/lib/demoData';
 import { LoginPage } from '@/components/LoginPage';
@@ -174,6 +175,20 @@ const copy = {
       myself: 'أنا',
       unsure: 'غير متأكد',
     },
+    sharesHintLabel: 'هل ممكن أحد اشترى لك أسهم أو ورثت أسهم؟',
+    sharesHintPlaceholder: 'اختر إجابة (اختياري)',
+    sharesHintOptions: { yes: 'نعم', unsure: 'ما أدري', no: 'لا' },
+    sharesCardPill: 'أسهم وأرباح',
+    sharesCardTitle: 'ممكن عندك أرباح أسهم ما استلمتها؟',
+    sharesCardText: 'إذا أحد اشترى لك أسهم وأنت صغير، أو ورثت أسهم، أرباحها ممكن تكون محفوظة باسمك. البنوك ما تشوفها، لأنها مسجلة عند الشركة الكويتية للمقاصة.',
+    sharesCardSteps: [
+      'تواصل مع الشركة الكويتية للمقاصة واسأل عن أي أسهم مسجلة باسمك، وتأكد منهم من المستندات المطلوبة.',
+      'اشترك في خدمة التوزيعات الإلكترونية عن طريق تطبيق بنكك، عشان توصلك الأرباح على حسابك مباشرة.',
+      'لأسهم الأطفال أو الورثة، اسأل المقاصة عن الإجراء الخاص فيها.',
+    ],
+    sharesCardLink: 'موقع المقاصة الرسمي',
+    sharesCardSourceBefore: 'المصدر: الشركة الكويتية للمقاصة (',
+    sharesCardSourceAfter: '). ذُخري لا يطّلع على سجلات الأسهم.',
     yearRangeLabel: 'تقريباً متى؟ (اختياري)',
     yearFromLabel: 'من',
     yearToLabel: 'إلى',
@@ -409,6 +424,20 @@ const copy = {
       myself: 'Myself',
       unsure: 'Not sure',
     },
+    sharesHintLabel: 'Could someone have bought you shares, or did you inherit shares?',
+    sharesHintPlaceholder: 'Choose an option (optional)',
+    sharesHintOptions: { yes: 'Yes', unsure: 'Not sure', no: 'No' },
+    sharesCardPill: 'Shares & dividends',
+    sharesCardTitle: 'Could you have unclaimed share dividends?',
+    sharesCardText: 'If someone bought shares for you when you were young, or you inherited shares, their dividends may be held in your name. Banks cannot see them because they are registered with the Kuwait Clearing Company.',
+    sharesCardSteps: [
+      'Contact the Kuwait Clearing Company and ask whether any shares are registered in your name. Confirm which documents are required.',
+      'Enroll in electronic dividend distribution through your bank’s app so dividends can be paid directly into your account.',
+      'For children’s shares or inherited shares, ask the Clearing Company about the specific procedure.',
+    ],
+    sharesCardLink: 'Official Clearing Company website',
+    sharesCardSourceBefore: 'Source: Kuwait Clearing Company (',
+    sharesCardSourceAfter: '). Dhukri cannot access share records.',
     yearRangeLabel: 'Roughly when? (optional)',
     yearFromLabel: 'From',
     yearToLabel: 'To',
@@ -909,6 +938,7 @@ const emptyProfile: Profile = {
   name: '',
   email: '',
   openedBy: '',
+  sharesHint: '',
   yearFrom: '',
   yearTo: '',
   letterLanguage: 'ar',
@@ -941,6 +971,7 @@ function Workspace() {
   const [requestName, setRequestName] = useState('');
   const [requestEmail, setRequestEmail] = useState('');
   const [requestOpenedBy, setRequestOpenedBy] = useState<OpenedBy | ''>('');
+  const [requestSharesHint, setRequestSharesHint] = useState<SharesHint | ''>('');
   const [requestYearFrom, setRequestYearFrom] = useState('');
   const [requestYearTo, setRequestYearTo] = useState('');
   const [requestLanguage, setRequestLanguage] = useState<Lang | null>(null);
@@ -1023,6 +1054,7 @@ function Workspace() {
             name: data.request.full_name || metaName,
             email: data.request.contact_email || '',
             openedBy: data.request.opened_by || '',
+            sharesHint: data.request.shares_hint || '',
             yearFrom: data.request.year_from != null ? String(data.request.year_from) : '',
             yearTo: data.request.year_to != null ? String(data.request.year_to) : '',
             letterLanguage: data.request.letter_language || 'ar',
@@ -1139,6 +1171,7 @@ function Workspace() {
       setRequestName(profile.name);
       setRequestEmail(profile.email);
       setRequestOpenedBy(profile.openedBy);
+      setRequestSharesHint(profile.sharesHint || '');
       setRequestYearFrom(profile.yearFrom);
       setRequestYearTo(profile.yearTo);
       setRequestLanguage(profile.name ? profile.letterLanguage : null);
@@ -1541,6 +1574,7 @@ function Workspace() {
         name: requestName.trim(),
         email: requestEmail.trim(),
         openedBy: requestOpenedBy,
+        sharesHint: requestSharesHint,
         yearFrom: requestYearFrom,
         yearTo: requestYearTo,
         letterLanguage: selectedLetterLanguage,
@@ -1679,6 +1713,22 @@ function Workspace() {
                     </option>
                   ),
                 )}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="shares-hint">{t.sharesHintLabel}</label>
+              <select
+                id="shares-hint"
+                value={requestSharesHint}
+                onChange={(e) => setRequestSharesHint(e.target.value as SharesHint | '')}
+                data-testid="select-shares-hint"
+              >
+                <option value="">{t.sharesHintPlaceholder}</option>
+                {(['yes', 'unsure', 'no'] as SharesHint[]).map((option) => (
+                  <option value={option} key={option}>
+                    {t.sharesHintOptions[option]}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="field full">
@@ -2018,6 +2068,44 @@ function Workspace() {
   const Report = () => {
     const sentCount = inquiries.filter((q) => q.sent).length;
     const count = (r: Reply) => inquiries.filter((q) => q.sent && q.reply === r).length;
+    const sharesGuidanceFirst = profile.sharesHint === 'yes' || profile.sharesHint === 'unsure';
+    const sharesGuidanceCard = (placement: 'top' | 'bottom') => (
+      <section
+        className={`shares-guidance-card ${placement === 'bottom' ? 'bottom' : ''}`}
+        dir={rtl ? 'rtl' : 'ltr'}
+        aria-labelledby="shares-guidance-title"
+        data-testid="card-shares-guidance"
+      >
+        <span className="shares-guidance-pill">{t.sharesCardPill}</span>
+        <h2 className="shares-guidance-title" id="shares-guidance-title">
+          {t.sharesCardTitle}
+        </h2>
+        <p className="shares-guidance-text">{t.sharesCardText}</p>
+        <ol className="shares-guidance-steps">
+          {t.sharesCardSteps.map((step, index) => (
+            <li key={step}>
+              <span className="shares-guidance-number" aria-hidden="true">
+                {rtl ? ['١', '٢', '٣'][index] : index + 1}
+              </span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+        <a
+          className="shares-guidance-link"
+          href="https://www.maqasa.com"
+          target="_blank"
+          rel="noopener"
+        >
+          {t.sharesCardLink}
+        </a>
+        <p className="shares-guidance-source">
+          {t.sharesCardSourceBefore}
+          <span dir="ltr">maqasa.com</span>
+          {t.sharesCardSourceAfter}
+        </p>
+      </section>
+    );
     const stats = [
       ['total', inquiries.length],
       ['sentCount', sentCount],
@@ -2030,6 +2118,7 @@ function Workspace() {
       return (
         <>
           <PageHead eyebrow={t.navReport} title={t.reportTitle} subtitle={t.reportSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl} />
+          {sharesGuidanceFirst && sharesGuidanceCard('top')}
           <div className="card">
             <div className="empty-state">
               <div className="empty-symbol">
@@ -2043,6 +2132,7 @@ function Workspace() {
               </button>
             </div>
           </div>
+          {!sharesGuidanceFirst && sharesGuidanceCard('bottom')}
         </>
       );
     }
@@ -2052,6 +2142,8 @@ function Workspace() {
     return (
       <>
         <PageHead eyebrow={t.navReport} title={t.reportTitle} subtitle={t.reportSubtitle} onBack={goBack} backLabel={t.back} rtl={rtl} />
+
+        {sharesGuidanceFirst && sharesGuidanceCard('top')}
 
         {isDemoMode && (
           <div className="demo-report-hero" data-testid="card-demo-report-hero">
@@ -2198,6 +2290,7 @@ function Workspace() {
             </div>
           </aside>
         </div>
+        {!sharesGuidanceFirst && sharesGuidanceCard('bottom')}
       </>
     );
   };

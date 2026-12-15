@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import { demoBanks } from '@/lib/demoData';
 import type { Lang } from '@/lib/dhukriData';
@@ -15,15 +15,16 @@ type FutureSimulationProps = {
 const futureCopy = {
   ar: {
     back: 'رجوع',
-    stepLabel: (step: number) => `الخطوة ${step} من 4`,
+    stepNames: ['هويتك', 'موافقتك', 'البحث', 'النتيجة', 'المطالبة'],
+    stepLabel: (step: number, name: string) => `الخطوة ${step} من 5 · ${name}`,
     pill: 'ذُخري في المستقبل',
     s1Title: 'دوّر بكل البنوك بموافقة وحدة',
     s1Text:
-      'عن طريق إطار الخدمات المصرفية المفتوحة من بنك الكويت المركزي، يسأل ذُخري البنوك نيابةً عنك وبموافقتك، بدل ما ترسل خطاب لكل بنك.',
+      'لما يرتبط ذُخري مستقبلاً بإطار الخدمات المصرفية المفتوحة من بنك الكويت المركزي، بيسأل البنوك عنك بموافقتك. (ذُخري غير مرتبط حالياً)',
     s1Ticks: [
       'موافقتك أولاً، وتقدر تلغيها بأي وقت',
       'نقرأ فقط، ما نحرّك ولا فلس',
-      'بدون كلمات مرور البنوك',
+      'ما نطلب كلمات مرور البنوك',
     ],
     todayLabel: 'اليوم',
     todayText: 'خطاب لكل بنك، وتتابع الردود بنفسك',
@@ -32,7 +33,7 @@ const futureCopy = {
     s1Btn: 'ابدأ المحاكاة',
 
     s2Title: 'تحقق من هويتك',
-    s2Text: 'في النسخة الحقيقية يتم التحقق عبر وسيلة رسمية معتمدة. هنا رقم وهمي للتوضيح.',
+    s2Text: 'بعد الربط، التحقق بيكون عبر وسيلة رسمية معتمدة. هذا رقم وهمي للتوضيح.',
     civilIdLabel: 'الرقم المدني',
     fictionalTag: 'وهمي',
     s2Note: 'ذُخري ما يحفظ رقمك المدني، ويستخدمه فقط لطلب الموافقة من البنوك.',
@@ -48,10 +49,13 @@ const futureCopy = {
     ],
     wontSeeTitle: 'ما بنشوف',
     wontSeeItems: ['كلمات المرور أو بيانات بطاقاتك', 'أي تحويل أو حركة على فلوسك'],
+    s3Revoke: 'تقدر تلغي موافقتك بأي وقت (محاكاة)',
     s3Sources: 'المصادر في المحاكاة: 20 بنك وهمي + 1 سجل أسهم مركزي وهمي',
     s3Btn: 'أوافق وابدأ البحث',
 
     s4Title: 'جاري البحث…',
+    s4ProgressLabel: 'جاري البحث في المصادر',
+    s4ListCaption: 'بنوك وهمية',
     s4AskedPrefix: 'تم سؤال',
     s4Of: 'من',
     s4CounterSuffix: '',
@@ -60,7 +64,7 @@ const futureCopy = {
     s4Done: 'تم ✓',
     registryName: 'سجل الأسهم المركزي',
 
-    s5Title: 'لقينا لك 3 أشياء',
+    s5Title: 'النتيجة (محاكاة): حسابين + أرباح أسهم',
     totalLabel: 'المجموع التقريبي',
     totalAmount: '1,639.750 د.ك',
     fictionalNote: 'بيانات وهمية للتوضيح فقط',
@@ -69,14 +73,14 @@ const futureCopy = {
         pill: 'حساب بنكي',
         pillKind: 'bank' as const,
         name: 'بنك الشراع',
-        detail: 'حساب توفير فتحه ولي الأمر 2004 · راكد',
+        detail: 'حساب توفير فتحه ولي الأمر 2004 · خامل',
         amount: '1,240.500 د.ك',
       },
       {
         pill: 'حساب بنكي',
         pillKind: 'bank' as const,
         name: 'بنك اللؤلؤ',
-        detail: 'حساب فُتح 2009 · راكد',
+        detail: 'حساب فُتح 2009 · خامل',
         amount: '312.000 د.ك',
       },
       {
@@ -90,8 +94,9 @@ const futureCopy = {
     s5Btn: 'ابدأ المطالبة',
 
     s6Title: 'خطوات المطالبة (محاكاة)',
+    s6Ready: 'جاهز للمطالبة',
     s6Steps: [
-      'نرسل لك طلب المطالبة الجاهز لكل جهة',
+      'نرسل لك خطاب المطالبة الجاهز لكل جهة',
       'تزور البنك أو تكمل عبر تطبيقه مع إثبات الهوية',
       'لأرباح الأسهم: اشترك في خدمة التوزيعات الإلكترونية عن طريق بنكك',
     ],
@@ -100,15 +105,16 @@ const futureCopy = {
   },
   en: {
     back: 'Back',
-    stepLabel: (step: number) => `Step ${step} of 4`,
+    stepNames: ['Your identity', 'Your consent', 'Search', 'Result', 'Claim'],
+    stepLabel: (step: number, name: string) => `Step ${step} of 5 · ${name}`,
     pill: 'Dhukri: the future',
     s1Title: 'Search every bank with one consent',
     s1Text:
-      'Through the Central Bank of Kuwait’s Open Banking framework, Dhukri asks the banks on your behalf with your consent, instead of sending a separate letter to each bank.',
+      "Once connected to CBK's Open Banking framework, Dhukri would ask banks for you, with your consent. (Dhukri is not connected today.)",
     s1Ticks: [
       'Your consent first, and you can revoke it anytime',
       'Read-only — we never move a single fils',
-      'No bank passwords',
+      'We never ask for bank passwords',
     ],
     todayLabel: 'Today',
     todayText: 'One letter per bank, and you track replies yourself',
@@ -117,7 +123,7 @@ const futureCopy = {
     s1Btn: 'Start simulation',
 
     s2Title: 'Verify your identity',
-    s2Text: 'In the real version, verification happens through an official approved method. Here is a fictional number for illustration.',
+    s2Text: "After connection, you'd verify through an official method. This is a fictional number.",
     civilIdLabel: 'Civil ID',
     fictionalTag: 'Fictional',
     s2Note: 'Dhukri never stores your Civil ID and uses it only to request consent from banks.',
@@ -133,10 +139,13 @@ const futureCopy = {
     ],
     wontSeeTitle: 'We will not see',
     wontSeeItems: ['Your passwords or card details', 'Any transfers or ability to move your money'],
+    s3Revoke: 'You can revoke your consent at any time (simulation)',
     s3Sources: 'Sources in this simulation: 20 fictional banks + 1 fictional central share registry',
     s3Btn: 'I consent — start search',
 
     s4Title: 'Searching…',
+    s4ProgressLabel: 'Searching sources',
+    s4ListCaption: 'Fictional banks',
     s4AskedPrefix: '',
     s4Of: 'of',
     s4CounterSuffix: 'checked',
@@ -145,7 +154,7 @@ const futureCopy = {
     s4Done: 'Done ✓',
     registryName: 'Central Share Registry',
 
-    s5Title: 'We found 3 items',
+    s5Title: 'Simulated result: 2 accounts + dividends',
     totalLabel: 'Estimated total',
     totalAmount: 'KD 1,639.750',
     fictionalNote: 'Fictional data for illustration only',
@@ -175,8 +184,9 @@ const futureCopy = {
     s5Btn: 'Start claim',
 
     s6Title: 'Claim steps (simulation)',
+    s6Ready: 'Ready to claim',
     s6Steps: [
-      'We prepare a ready claim request for each institution',
+      'We prepare a ready claim letter for each institution',
       'Visit the bank or complete via its app with your ID',
       'For stock dividends: enroll in electronic dividend distribution through your bank',
     ],
@@ -185,12 +195,14 @@ const futureCopy = {
   },
 };
 
-export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome }: FutureSimulationProps) {
+export function FutureSimulation({ lang, rtl, onExitBack, onGoHome }: FutureSimulationProps) {
   const c = futureCopy[lang];
   // Steps: 1 = Intro, 2 = Identity, 3 = Consent, 4 = Searching, 5 = Results, 6 = Claim
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5 | 6>(1);
   const [verifying, setVerifying] = useState(false);
   const [checkedCount, setCheckedCount] = useState(0);
+  const stepHeadingRef = useRef<HTMLHeadingElement>(null);
+  const prevStepRef = useRef<number>(step);
 
   const sources = [
     ...demoBanks.map((b) => ({ id: b.id, label: rtl ? b.ar : b.en })),
@@ -199,6 +211,10 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (prevStepRef.current !== step) {
+      prevStepRef.current = step;
+      stepHeadingRef.current?.focus({ preventScroll: true });
+    }
   }, [step]);
 
   useEffect(() => {
@@ -251,10 +267,24 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
     }, 1000);
   };
 
-  const indicatorStep = Math.min(step, 4);
+  const indicatorStep = step > 1 ? step - 1 : 0;
+  const indicatorName = indicatorStep > 0 ? c.stepNames[indicatorStep - 1] : '';
+  const liveAnnouncement =
+    step === 4
+      ? checkedCount === 0 || checkedCount === 7 || checkedCount === 14 || checkedCount === sources.length
+        ? rtl
+          ? `${c.s4AskedPrefix} ${checkedCount} ${c.s4Of} ${sources.length}`
+          : `${checkedCount} ${c.s4Of} ${sources.length} ${c.s4CounterSuffix}`
+        : ''
+      : step === 5
+        ? `${c.s5Title} — ${c.totalAmount}`
+        : '';
 
   return (
     <div className="future-container" data-testid={`future-step-${step}`}>
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {liveAnnouncement}
+      </div>
       <div className="future-top-bar" dir={rtl ? 'rtl' : 'ltr'}>
         <button
           type="button"
@@ -265,23 +295,29 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
         >
           {rtl ? <ArrowRight size={18} /> : <ArrowLeft size={18} />}
         </button>
-        <div className="future-step-indicator" aria-label={c.stepLabel(indicatorStep)}>
-          <span className="future-step-text" dir={rtl ? 'rtl' : 'ltr'}>
-            {rtl ? (
-              <>الخطوة <bdi dir="ltr">{indicatorStep}</bdi> من <bdi dir="ltr">4</bdi></>
-            ) : (
-              <>Step <bdi dir="ltr">{indicatorStep}</bdi> of <bdi dir="ltr">4</bdi></>
-            )}
-          </span>
-          <div className="future-step-dots" aria-hidden="true">
-            {[1, 2, 3, 4].map((dot) => (
-              <span
-                key={dot}
-                className={`future-dot ${dot === indicatorStep ? 'active' : dot < indicatorStep ? 'done' : ''}`}
-              />
-            ))}
+        {indicatorStep > 0 && (
+          <div className="future-step-indicator" aria-label={c.stepLabel(indicatorStep, indicatorName)}>
+            <span className="future-step-text" dir={rtl ? 'rtl' : 'ltr'}>
+              {rtl ? (
+                <>
+                  الخطوة <bdi dir="ltr">{indicatorStep}</bdi> من <bdi dir="ltr">5</bdi> · {indicatorName}
+                </>
+              ) : (
+                <>
+                  Step <bdi dir="ltr">{indicatorStep}</bdi> of <bdi dir="ltr">5</bdi> · {indicatorName}
+                </>
+              )}
+            </span>
+            <div className="future-step-dots" aria-hidden="true">
+              {[1, 2, 3, 4, 5].map((dot) => (
+                <span
+                  key={dot}
+                  className={`future-dot ${dot === indicatorStep ? 'active' : dot < indicatorStep ? 'done' : ''}`}
+                />
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {step === 1 && (
@@ -290,7 +326,7 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
             <span className="hero-pill-dot" aria-hidden="true" />
             <span>{c.pill}</span>
           </div>
-          <h1 className="future-title">{c.s1Title}</h1>
+          <h1 className="future-title" ref={stepHeadingRef} tabIndex={-1}>{c.s1Title}</h1>
           <p className="future-text">{c.s1Text}</p>
 
           <div className="card future-ticks-card">
@@ -331,7 +367,7 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
 
       {step === 2 && (
         <div className="future-screen">
-          <h1 className="future-title">{c.s2Title}</h1>
+          <h1 className="future-title" ref={stepHeadingRef} tabIndex={-1}>{c.s2Title}</h1>
           <p className="future-text">{c.s2Text}</p>
 
           <div className="card future-id-card">
@@ -368,7 +404,7 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
 
       {step === 3 && (
         <div className="future-screen">
-          <h1 className="future-title">{c.s3Title}</h1>
+          <h1 className="future-title" ref={stepHeadingRef} tabIndex={-1}>{c.s3Title}</h1>
 
           <div className="card future-consent-card">
             <h2 className="future-consent-heading green">{c.willSeeTitle}</h2>
@@ -398,7 +434,10 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
             </ul>
           </div>
 
-          <div className="future-beige-note"><NumberedText text={c.s3Sources} /></div>
+          <div className="future-beige-note">
+            <div><NumberedText text={c.s3Sources} /></div>
+            <div className="future-revoke-note">{c.s3Revoke}</div>
+          </div>
 
           <button
             type="button"
@@ -413,7 +452,7 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
 
       {step === 4 && (
         <div className="future-screen">
-          <h1 className="future-title">{c.s4Title}</h1>
+          <h1 className="future-title" ref={stepHeadingRef} tabIndex={-1}>{c.s4Title}</h1>
 
           <div className="bank-summary-navy future-search-summary">
             <strong className="bank-summary-heading">
@@ -424,6 +463,7 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
             <div
               className="progress-track navy-progress-track"
               role="progressbar"
+              aria-label={c.s4ProgressLabel}
               aria-valuemin={0}
               aria-valuemax={sources.length}
               aria-valuenow={checkedCount}
@@ -432,6 +472,7 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
             </div>
           </div>
 
+          <p className="future-list-caption">{c.s4ListCaption}</p>
           <div className="future-search-list" data-testid="list-future-sources">
             {sources.map((src, idx) => {
               const state = idx < checkedCount ? 'done' : idx === checkedCount ? 'checking' : 'waiting';
@@ -450,7 +491,7 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
 
       {step === 5 && (
         <div className="future-screen">
-          <h1 className="future-title"><NumberedText text={c.s5Title} /></h1>
+          <h1 className="future-title" ref={stepHeadingRef} tabIndex={-1}><NumberedText text={c.s5Title} /></h1>
 
           <div className="future-total-card" data-testid="card-future-total">
             <span className="future-total-label">{c.totalLabel}</span>
@@ -488,7 +529,17 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
 
       {step === 6 && (
         <div className="future-screen">
-          <h1 className="future-title">{c.s6Title}</h1>
+          <h1 className="future-title" ref={stepHeadingRef} tabIndex={-1}>{c.s6Title}</h1>
+
+          <div className="future-success-card" data-testid="card-future-ready">
+            <span className="future-success-check" aria-hidden="true">
+              <Check size={22} />
+            </span>
+            <strong className="future-success-title">{c.s6Ready}</strong>
+            <strong className="future-total-amount" dir="ltr">
+              {c.totalAmount}
+            </strong>
+          </div>
 
           <div className="card">
             <ol className="future-claim-list">
@@ -505,14 +556,14 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoRequest, onGoHome 
             <button
               type="button"
               className="button hero-btn-primary"
-              onClick={onGoRequest}
+              onClick={onGoHome}
               data-testid="button-future-try-now"
             >
               {c.s6TryNow} {rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
             </button>
             <button
               type="button"
-              className="button hero-btn-demo"
+              className="future-home-link"
               onClick={onGoHome}
               data-testid="button-future-home"
             >

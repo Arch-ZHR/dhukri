@@ -174,6 +174,7 @@ export function LoginPage({ lang, rtl, copy, onBack, onSuccess }: LoginPageProps
                 }}
                 placeholder={copy.authNamePlaceholder}
                 autoComplete="name"
+                aria-required="true"
                 aria-invalid={!!fieldErrors.name}
                 aria-describedby={fieldErrors.name ? 'auth-name-error' : undefined}
                 data-testid="input-auth-name"
@@ -191,6 +192,7 @@ export function LoginPage({ lang, rtl, copy, onBack, onSuccess }: LoginPageProps
             <input
               id="auth-email"
               type="email"
+              dir="ltr"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
@@ -198,6 +200,7 @@ export function LoginPage({ lang, rtl, copy, onBack, onSuccess }: LoginPageProps
               }}
               placeholder={copy.emailPlaceholder}
               autoComplete="email"
+              aria-required="true"
               aria-invalid={!!fieldErrors.email}
               aria-describedby={fieldErrors.email ? 'auth-email-error' : undefined}
               data-testid="input-auth-email"
@@ -220,12 +223,16 @@ export function LoginPage({ lang, rtl, copy, onBack, onSuccess }: LoginPageProps
                 setPassword(e.target.value);
                 if (fieldErrors.password) setFieldErrors((old) => ({ ...old, password: undefined }));
               }}
-              placeholder={copy.authPasswordPlaceholder}
+              placeholder="••••••"
               autoComplete={tab === 'create' ? 'new-password' : 'current-password'}
+              aria-required="true"
               aria-invalid={!!fieldErrors.password}
-              aria-describedby={fieldErrors.password ? 'auth-password-error' : undefined}
+              aria-describedby={fieldErrors.password ? 'auth-password-help auth-password-error' : 'auth-password-help'}
               data-testid="input-auth-password"
             />
+            <p className="field-help" id="auth-password-help">
+              <NumberedText text={copy.authPasswordPlaceholder} />
+            </p>
             {fieldErrors.password && (
               <p className="error-text" id="auth-password-error" role="alert">
                 <NumberedText text={fieldErrors.password} />

@@ -110,14 +110,15 @@ const copy = {
     pageTitle: 'ذُخري | خيط يوصلك لحقّك',
     heroPill: 'خيط يوصلك لحقّك',
     headline: 'وين راحت حساباتي؟',
-    homeSubtitle: 'اكتب بياناتك مرة وحدة، ونجهّز لك طلب رسمي لكل بنك في الكويت، وتتابع الردود من مكان واحد.',
-    moneyMessage: 'ما ننقل أي فلوس، ونجهز لك الطلبات وأنت ترسلها للبنوك عبر قنواتها الرسمية',
+    homeSubtitle: 'اكتب بياناتك مرة وحدة، ونجهّز لك خطاب رسمي لكل بنك في الكويت، وتتابع الردود من مكان واحد.',
+    moneyMessage: 'ما ننقل أي فلوس، ونجهز لك الخطابات وأنت ترسلها للبنوك عبر قنواتها الرسمية',
     start: 'ابدأ البحث',
+    startNow: 'ابدأ بحثك الحين',
     demo: 'شوف تجربة نورة',
     demoBanner: 'تجربة نورة · بنوك وهمية للتوضيح فقط',
     exitDemo: 'خروج من التجربة',
     demoReportCta: 'شوف تقرير نورة',
-    demoReportHeroTitle: 'لقينا لنورة حسابين',
+    demoReportHeroTitle: 'ردّ بنكين إن عند نورة حساب',
     demoReportHeroAmount: '1,552.500 د.ك',
     demoReportHeroNote: 'بيانات وهمية للتوضيح',
     futureBanner: 'نموذج توضيحي · محاكاة لذُخري بعد الربط مع البنوك',
@@ -126,21 +127,21 @@ const copy = {
     statLead: 'في بنوك الكويت حسابات منسية بقيمة',
     statNumber: '90 مليون د.ك',
     statDesc: 'أغلبها حسابات فُتحت لأطفال، وأصحابها ما يدرون عنها.',
-    statSource: 'Banking sources via Al-Rai / Arab Times, Dec 2023',
-    trustPasswords: 'بدون كلمات مرور',
+    statSource: 'المصدر: مصادر مصرفية عبر الراي / عرب تايمز، ديسمبر 2023',
+    trustPasswords: 'ما نطلب كلمات مرور البنوك',
     trustMoney: 'ما ننقل أي فلوس',
     trustMade: 'مصمم للكويت',
-    steps: ['اكتب بياناتك مرة وحدة', 'أرسل الطلبات الجاهزة وتابع الردود', 'شوف تقريرك وطالب بفلوسك'],
+    steps: ['اكتب بياناتك مرة وحدة', 'أرسل الخطابات الجاهزة وتابع الردود', 'شوف تقريرك وطالب بفلوسك'],
     stepText: [
-      'نستخدم الاسم والبريد الإلكتروني الاختياري فقط.',
+      'نستخدم اسمك وبريدك بس عشان نحفظ طلبك.',
       'خطاب منفصل لكل بنك، مع خانة هوية فارغة للتعبئة اليدوية.',
       'تابع رد كل بنك، ثم اتبع إجراءاته للمطالبة بأي أموال مستحقة.',
     ],
     inquiries: 'طلباتك',
     noInquiries: 'ما بديت للحين.',
-    noInquiryText: 'اكتب بياناتك مرة وحدة ونجهز طلب لكل بنك.',
+    noInquiryText: 'اكتب بياناتك مرة وحدة ونجهز خطاب لكل بنك.',
     noBanksPreview: 'بعد ما تجهّز طلبك، بتشوف هنا حالة كل بنك.',
-    noReportPreview: 'بعد ما ترسل طلباتك وتسجّل الردود، بتشوف هنا ملخصك الكامل والحسابات اللي انوجدت.',
+    noReportPreview: 'بعد ما ترسل خطاباتك وتسجّل الردود، بتشوف هنا ملخصك الكامل والحسابات اللي انوجدت.',
     newRequest: 'إنشاء طلب',
     viewAll: 'عرض الكل',
     privacy: 'خصوصيتك أولاً',
@@ -164,7 +165,7 @@ const copy = {
     nameRequired: 'يرجى إدخال الاسم الكامل.',
     emailInvalid: 'يرجى إدخال بريد إلكتروني صحيح أو تركه فارغاً.',
     bankRequired: 'اختر بنكاً واحداً على الأقل.',
-    saved: 'تم تجهيز طلباتك. أرسل كل خطاب بنفسك عبر القنوات الرسمية للبنك.',
+    saved: 'تم تجهيز خطاباتك. أرسل كل خطاب بنفسك عبر القنوات الرسمية للبنك.',
     openedByLabel: 'من المحتمل أنه فتح لك الحساب؟',
     openedByPlaceholder: 'اختر إجابة (اختياري)',
     openedByOptions: {
@@ -210,11 +211,11 @@ const copy = {
     demoForeignBanksLabel: 'البنوك الوهمية — المجموعة الثانية (10)',
     selectAllBanks: 'تحديد الكل',
     clearAllBanks: 'إلغاء التحديد',
-    alreadyPrepared: 'تم إعداد طلب لهذا البنك مسبقاً',
-    banksTitle: 'البنوك والردود',
-    banksSubtitle: 'تابع طلباتك وسجّل حالة الإرسال والرد من كل بنك.',
-    noBanks: 'لا توجد طلبات للمتابعة',
-    noBanksText: 'أنشئ طلباً لكل بنك تود مراسلته.',
+    alreadyPrepared: 'تم إعداد خطاب لهذا البنك مسبقاً',
+    banksTitle: 'المتابعة',
+    banksSubtitle: 'تابع خطاباتك وسجّل حالة الإرسال والرد من كل بنك.',
+    noBanks: 'لا توجد خطابات للمتابعة',
+    noBanksText: 'جهّز خطاباً لكل بنك تود مراسلته.',
     letter: 'الخطاب الجاهز',
     copy: 'نسخ',
     copied: 'تم نسخ الخطاب',
@@ -242,12 +243,12 @@ const copy = {
     of: 'من',
     reportTitle: 'ملخص طلباتك',
     reportSubtitle: 'ملخص خاص لما أدخلته أنت. النتيجة لا تؤكد وجود أموال أو حقاً في المطالبة.',
-    total: 'إجمالي الطلبات',
+    total: 'إجمالي الخطابات',
     sentCount: 'تم إرسالها',
     foundCount: 'ردود تشير إلى حساب',
     noAccountCount: 'ردود بعدم وجود حساب',
     pendingCount: 'بانتظار الرد',
-    moreCount: 'تحتاج معلومات إضافية',
+    moreCount: 'يطلبون معلومات',
     foundListTitle: 'البنوك التي أفادت باحتمال وجود حساب',
     foundListEmpty: 'لا توجد ردود تشير إلى حساب حتى الآن.',
     nextTitle: 'إذا أخبرك البنك بوجود حساب',
@@ -263,13 +264,15 @@ const copy = {
     footerNote: 'لا تشارك أرقام الهوية أو الحسابات أو كلمات المرور هنا.',
     footerHow: 'كيف يشتغل في الواقع',
     footerPrivacy: 'الخصوصية',
-    competitionLine: 'Built for the UniCODE · Web with AI competition',
+    competitionPrefix: 'صُمم لمسابقة ',
+    competitionName: 'UniCODE · Web with AI',
+    competitionSuffix: '',
     howTitle: 'كيف يشتغل في الواقع',
-    howSubtitle: 'ذُخري ينظم الطلبات والمتابعة؛ أنت تتواصل مع البنوك بنفسك.',
+    howSubtitle: 'ذُخري ينظم الطلب والمتابعة؛ أنت تتواصل مع البنوك بنفسك.',
     howSteps: [
       'اكتب اسمك وبريدك الإلكتروني الاختياري مرة واحدة.',
-      'جهّز ذُخري طلباً لكل بنك. اترك خانة الرقم المدني فارغة واملأها بخط اليد.',
-      'أرسل كل طلب بنفسك عبر القناة الرسمية للبنك، ثم سجل الرد في ذُخري.',
+      'يجهّز ذُخري خطاباً لكل بنك. اترك خانة الرقم المدني فارغة واملأها بخط اليد.',
+      'أرسل كل خطاب بنفسك عبر القناة الرسمية للبنك، ثم سجل الرد في ذُخري.',
       'إذا أشار البنك إلى حساب محتمل، تواصل معه مباشرةً للتحقق من الملكية وخطوات المطالبة.',
     ],
     privacyPageTitle: 'الخصوصية',
@@ -366,14 +369,15 @@ const copy = {
     pageTitle: "Dhukri | The thread back to what's yours",
     heroPill: "The thread back to what's yours",
     headline: 'What happened to my accounts?',
-    homeSubtitle: 'Enter your details once, we prepare an official request for every bank in Kuwait, and you track all replies in one place.',
-    moneyMessage: "We never move money. We prepare the requests, and you send them through each bank's official channels",
+    homeSubtitle: 'Enter your details once, we prepare an official letter for every bank in Kuwait, and you track all replies in one place.',
+    moneyMessage: "We never move money. We prepare the letters, and you send them through each bank's official channels",
     start: 'Start my search',
+    startNow: 'Start your search now',
     demo: "See Noura's demo",
     demoBanner: "Noura's demo · fictional banks for illustration only",
     exitDemo: 'Exit demo',
     demoReportCta: "See Noura's report",
-    demoReportHeroTitle: 'We found 2 accounts for Noura',
+    demoReportHeroTitle: '2 banks say Noura has an account',
     demoReportHeroAmount: 'KD 1,552.500',
     demoReportHeroNote: 'Fictional data for illustration only',
     futureBanner: 'Demo prototype · a simulation of Dhukri once connected to banks',
@@ -383,20 +387,20 @@ const copy = {
     statNumber: 'KD 90 million',
     statDesc: "Mostly accounts opened for children, and their owners don't know they exist.",
     statSource: 'Banking sources via Al-Rai / Arab Times, Dec 2023',
-    trustPasswords: 'No passwords',
+    trustPasswords: 'We never ask for bank passwords',
     trustMoney: 'We never move money',
     trustMade: 'Made for Kuwait',
-    steps: ['Enter your details once', 'Send the ready requests and track the replies', 'See your report and claim your money'],
+    steps: ['Enter your details once', 'Send the ready letters and track the replies', 'See your report and claim your money'],
     stepText: [
-      'We use only your name and optional email.',
-      'A separate request for every bank, with the ID field left blank for handwriting.',
+      'We only use your name and email to save your request.',
+      'A separate letter for every bank, with the ID field left blank for handwriting.',
       'Track every reply, then follow the bank’s steps to claim any eligible money.',
     ],
-    inquiries: 'Your requests',
+    inquiries: 'Your request',
     noInquiries: 'You haven’t started yet.',
-    noInquiryText: 'Enter your details once and we’ll prepare a request for every bank.',
+    noInquiryText: 'Enter your details once and we’ll prepare a letter for every bank.',
     noBanksPreview: "Once you prepare your request, you'll see every bank's status right here.",
-    noReportPreview: "Once you send your requests and log replies, you'll see your full summary and any found accounts here.",
+    noReportPreview: "Once you send your letters and log replies, you'll see your full summary and any found accounts here.",
     newRequest: 'Create a request',
     viewAll: 'View all',
     privacy: 'Your privacy comes first',
@@ -420,7 +424,7 @@ const copy = {
     nameRequired: 'Enter your full name.',
     emailInvalid: 'Enter a valid email address or leave it blank.',
     bankRequired: 'Select at least one bank.',
-    saved: 'Your requests are ready. You send each letter yourself through the bank’s official channels.',
+    saved: 'Your letters are ready. You send each letter yourself through the bank’s official channels.',
     openedByLabel: 'Who might have opened an account for you?',
     openedByPlaceholder: 'Choose an option (optional)',
     openedByOptions: {
@@ -466,11 +470,11 @@ const copy = {
     demoForeignBanksLabel: 'Fictional banks — Group 2 (10)',
     selectAllBanks: 'Select all',
     clearAllBanks: 'Clear all',
-    alreadyPrepared: 'A request is already prepared for this bank',
-    banksTitle: 'Banks & replies',
-    banksSubtitle: 'Track your requests and record when each bank replies.',
-    noBanks: 'No requests to track',
-    noBanksText: 'Prepare a request for each bank you want to contact.',
+    alreadyPrepared: 'A letter is already prepared for this bank',
+    banksTitle: 'Tracker',
+    banksSubtitle: 'Track your letters and record when each bank replies.',
+    noBanks: 'No letters to track',
+    noBanksText: 'Prepare a letter for each bank you want to contact.',
     letter: 'Prepared letter',
     copy: 'Copy',
     copied: 'Letter copied',
@@ -480,7 +484,7 @@ const copy = {
     notSent: 'Not sent',
     sentWaiting: 'Waiting',
     replyLabel: 'Record the bank’s reply',
-    pending: 'Waiting for reply',
+    pending: 'Waiting',
     found: 'Found',
     none: 'None',
     more: 'More info',
@@ -498,12 +502,12 @@ const copy = {
     of: 'of',
     reportTitle: 'Your request summary',
     reportSubtitle: 'A private summary of what you recorded. It does not confirm money exists or that you can claim it.',
-    total: 'Total requests',
+    total: 'Total letters',
     sentCount: 'Marked sent',
     foundCount: 'Replies indicating an account',
     noAccountCount: 'Replies with no account',
     pendingCount: 'Waiting for a reply',
-    moreCount: 'More information needed',
+    moreCount: 'More info',
     foundListTitle: 'Banks that reported a possible account',
     foundListEmpty: 'No replies indicating a possible account yet.',
     nextTitle: 'If a bank says an account may exist',
@@ -519,13 +523,15 @@ const copy = {
     footerNote: 'Do not share ID numbers, account numbers, or passwords here.',
     footerHow: 'How it works for real',
     footerPrivacy: 'Privacy',
-    competitionLine: 'Built for the UniCODE · Web with AI competition',
+    competitionPrefix: 'Built for the ',
+    competitionName: 'UniCODE · Web with AI',
+    competitionSuffix: ' competition',
     howTitle: 'How it works for real',
-    howSubtitle: 'Dhukri organizes the requests and tracking; you contact the banks yourself.',
+    howSubtitle: 'Dhukri organizes your request and tracking; you contact the banks yourself.',
     howSteps: [
       'Enter your name and optional email once.',
-      'Dhukri prepares a request for every bank. Leave the Civil ID blank and fill it in by hand.',
-      'Send each request yourself through the bank’s official channel, then record the reply in Dhukri.',
+      'Dhukri prepares a letter for every bank. Leave the Civil ID blank and fill it in by hand.',
+      'Send each letter yourself through the bank’s official channel, then record the reply in Dhukri.',
       'If a bank reports a possible account, contact it directly to verify ownership and claim steps.',
     ],
     privacyPageTitle: 'Privacy',
@@ -824,7 +830,12 @@ function Shell({
                   )}
                 </div>
               )}
-              <button className="lang-switch" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')} data-testid="button-language">
+              <button
+                className="lang-switch"
+                lang={lang === 'ar' ? 'en' : 'ar'}
+                onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+                data-testid="button-language"
+              >
                 {t.lang}
               </button>
             </div>
@@ -883,7 +894,17 @@ function Shell({
       <footer className="site-footer">
         <div className="footer-inner">
           <div className="footer-brand-block">
-            <span className="footer-brand">ذُخري · DHUKRI</span>
+            <span className="footer-brand">
+              {lang === 'ar' ? (
+                <>
+                  ذُخري · <span lang="en">DHUKRI</span>
+                </>
+              ) : (
+                <>
+                  <span lang="ar">ذُخري</span> · DHUKRI
+                </>
+              )}
+            </span>
             <div className="footer-tagline">{t.footer}</div>
             <div className="footer-links">
               <Link href="/how-it-works" data-testid="link-footer-how">
@@ -893,7 +914,13 @@ function Shell({
                 {t.footerPrivacy}
               </Link>
             </div>
-            <div className="footer-competition">{t.competitionLine}</div>
+            <div className="footer-competition">
+              {t.competitionPrefix}
+              <span lang="en" dir="ltr">
+                {t.competitionName}
+              </span>
+              {t.competitionSuffix}
+            </div>
           </div>
           <div className="footer-disclaimer">
             {t.footerNote} {t.moneyMessage}
@@ -992,7 +1019,11 @@ function Workspace() {
   const [requestYearFrom, setRequestYearFrom] = useState('');
   const [requestYearTo, setRequestYearTo] = useState('');
   const [requestLanguage, setRequestLanguage] = useState<Lang | null>(null);
-  const [selectedBanks, setSelectedBanks] = useState<string[]>([]);
+  const [selectedBanks, setSelectedBanks] = useState<string[]>(() =>
+    (initialDemo ? demoBanks : realBanks)
+      .filter((bank) => !(initialDemo?.inquiries ?? []).some((inquiry) => inquiry.bankId === bank.id))
+      .map((bank) => bank.id),
+  );
   const [formErrors, setFormErrors] = useState<Partial<Record<'name' | 'email' | 'banks', string>>>({});
   const [savingRequest, setSavingRequest] = useState(false);
 
@@ -1402,10 +1433,12 @@ function Workspace() {
     if (!iso) return '';
     try {
       return new Intl.DateTimeFormat(rtl ? 'ar-KW-u-nu-latn' : 'en-GB', {
-        dateStyle: 'medium',
-        numberingSystem: 'latn',
-        calendar: 'gregory',
-      }).format(new Date(iso));
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
+        .format(new Date(iso))
+        .replace(/[\u200E\u200F]/g, '');
     } catch {
       return iso.slice(0, 10);
     }
@@ -1575,7 +1608,7 @@ function Workspace() {
             {rtl ? bank.ar : bank.en}
             {isPrepared && <small className="bank-already-prepared">{t.alreadyPrepared}</small>}
           </div>
-          {isSelected && <Check size={16} color="#98743a" />}
+          {isSelected && <Check size={16} color="#7C5C24" />}
         </label>
       );
     };
@@ -1671,7 +1704,7 @@ function Workspace() {
               <h2 className="card-title">{t.details}</h2>
               <p className="card-note">{t.nameHelp}</p>
             </div>
-            <LockKeyhole size={19} color="#a17e40" />
+            <LockKeyhole size={19} color="#7C5C24" />
           </div>
           <div className="form-grid">
             <div className="field full">
@@ -1826,7 +1859,11 @@ function Workspace() {
             <h3 className="bank-group-title"><NumberedText text={isDemoMode ? t.demoLocalBanksLabel : t.localBanksLabel} /></h3>
             <div className="bank-grid">{activeBanks.slice(0, 10).map(renderBank)}</div>
             <details className="foreign-bank-group">
-              <summary><NumberedText text={isDemoMode ? t.demoForeignBanksLabel : t.foreignBanksLabel} /></summary>
+              <summary>
+                <span>
+                  <NumberedText text={isDemoMode ? t.demoForeignBanksLabel : t.foreignBanksLabel} />
+                </span>
+              </summary>
               <div className="bank-grid">{activeBanks.slice(10).map(renderBank)}</div>
             </details>
             {formErrors.banks && (
@@ -1858,8 +1895,9 @@ function Workspace() {
     const waitingCount = inquiries.filter((item) => item.sent && item.reply === 'pending').length;
     const moreCount = inquiries.filter((item) => item.sent && item.reply === 'more').length;
     const noneCount = inquiries.filter((item) => item.sent && item.reply === 'none').length;
+    const repliedCount = foundCount + moreCount + noneCount;
     const totalCount = Math.max(inquiries.length, activeBanks.length);
-    const replyOptions: Reply[] = ['found', 'none', 'more'];
+    const replyOptions: Reply[] = ['found', 'none', 'more', 'pending'];
 
     const toggleExpand = (id: string) => {
       setExpandedBankId((prev) => {
@@ -1879,11 +1917,11 @@ function Workspace() {
                 <strong className="bank-summary-heading" data-testid="text-tracker-heading">
                   {rtl ? (
                     <>
-                      وصلت ردود <span dir="ltr">{sentCount}</span> من <span dir="ltr">{totalCount}</span>
+                      انرسل <span dir="ltr">{sentCount}</span> من <span dir="ltr">{totalCount}</span> · وصلت <span dir="ltr">{repliedCount}</span> ردود
                     </>
                   ) : (
                     <>
-                      <span dir="ltr">{sentCount}</span> of <span dir="ltr">{totalCount}</span> replied
+                      <span dir="ltr">{sentCount}</span> of <span dir="ltr">{totalCount}</span> sent · <span dir="ltr">{repliedCount}</span> replied
                     </>
                   )}
                 </strong>
@@ -1963,7 +2001,7 @@ function Workspace() {
                       <div className="bank-name">{rtl ? bank.ar : bank.en}</div>
                       {q.sent && q.sentAt && (
                         <div className="sent-date-note">
-                          {t.sentOnLabel}: <span dir="ltr">{formatDate(q.sentAt)}</span>
+                          {t.sentOnLabel}: {formatDate(q.sentAt)}
                         </div>
                       )}
                     </div>
@@ -2123,7 +2161,7 @@ function Workspace() {
         </a>
         <p className="shares-guidance-source">
           {t.sharesCardSourceBefore}
-          <span dir="ltr">maqasa.com</span>
+          <span dir="ltr" lang="en">maqasa.com</span>
           {t.sharesCardSourceAfter}
         </p>
       </section>
@@ -2133,6 +2171,7 @@ function Workspace() {
       ['sentCount', sentCount],
       ['foundCount', count('found')],
       ['noAccountCount', count('none')],
+      ['moreCount', count('more')],
       ['pendingCount', count('pending')],
     ] as const;
     const foundInquiries = inquiries.filter((q) => q.sent && q.reply === 'found');
@@ -2162,15 +2201,15 @@ function Workspace() {
             <span className="report-account-amount-missing">{t.amountNotRecorded}</span>
           )}
           <div className="report-account-chips">
-            <span className="report-account-chip">
+            <span className="report-account-meta-text">
               {acc?.accountType ? <NumberedText text={acc.accountType} /> : t.accountDetailsNotAdded}
-            </span>
-            <span className="report-account-chip">
+              {' · '}
               {acc?.yearOpened || acc?.openedBy ? (
                 <>
                   {acc.yearOpened && (
                     <>
-                      {t.openedYearPrefix} <span dir="ltr">{acc.yearOpened}</span>
+                      {t.openedYearPrefix}{' '}
+                      <span dir="ltr">{acc.yearOpened}</span>
                     </>
                   )}
                   {acc.yearOpened && acc.openedBy && ' · '}
@@ -2264,6 +2303,26 @@ function Workspace() {
             <p>{t.safetyText}</p>
           </div>
         </div>
+        {isDemoMode && (
+          <div className="demo-report-end-actions" data-testid="section-demo-report-actions">
+            <button
+              type="button"
+              className="button hero-btn-primary"
+              onClick={startSearch}
+              data-testid="button-demo-start-search"
+            >
+              {t.startNow} {rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+            </button>
+            <button
+              type="button"
+              className="button hero-btn-demo"
+              onClick={exitDemo}
+              data-testid="button-demo-report-exit"
+            >
+              {t.exitDemo}
+            </button>
+          </div>
+        )}
       </>
     );
   };
@@ -2396,7 +2455,7 @@ function Workspace() {
         onLogout={() => void handleLogout()}
       >
         <Switch>
-          <Route path="/" component={Home} />
+          <Route path="/">{() => Home()}</Route>
           <Route path="/login">
             {() => <LoginPage lang={lang} rtl={rtl} copy={t} onBack={goBack} onSuccess={handleAuthSuccess} />}
           </Route>
@@ -2411,12 +2470,12 @@ function Workspace() {
               />
             )}
           </Route>
-          <Route path="/request" component={Request} />
-          <Route path="/banks" component={BanksPage} />
-          <Route path="/report" component={Report} />
-          <Route path="/how-it-works" component={HowItWorksPage} />
-          <Route path="/privacy" component={PrivacyPage} />
-          <Route component={LocalizedNotFound} />
+          <Route path="/request">{() => Request()}</Route>
+          <Route path="/banks">{() => BanksPage()}</Route>
+          <Route path="/report">{() => Report()}</Route>
+          <Route path="/how-it-works">{() => HowItWorksPage()}</Route>
+          <Route path="/privacy">{() => PrivacyPage()}</Route>
+          <Route>{() => LocalizedNotFound()}</Route>
         </Switch>
       </Shell>
     </ErrorBoundary>

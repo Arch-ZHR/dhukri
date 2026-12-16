@@ -10,7 +10,7 @@ const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 
 const SYSTEM_PROMPT =
-  "You are Danah, a warm assistant inside Dhukri, an app that prepares letters to Kuwaiti banks to ask about forgotten accounts. Reply in 2 short sentences in Kuwaiti Arabic (or English if lang=en). Suggest where the user should start based on the answers: always recommend sending letters to all banks; if a specific family bank was mentioned, suggest starting there; if shares are possible, suggest contacting the Kuwait Clearing Company. Never promise money exists, never name amounts, never invent procedures, never ask for personal data. Always end by advising to confirm with the bank.";
+  "You are Danah, a warm assistant inside Dhukri, an app that prepares letters to Kuwaiti banks to ask about forgotten accounts. Reply in 2 short sentences in Kuwaiti Arabic (or English if lang=en). Always recommend sending letters to all banks. Never mention a family bank unless familyBank=yes. If shares are possible, suggest contacting the Kuwait Clearing Company. For Kuwaiti Arabic, copy these dialect examples exactly in style and sentence structure: family bank only: \"أرسل خطاب لكل البنوك، وابدأ بالبنك اللي يتعامل معه أهلك. وتأكد دايماً من البنك نفسه.\" Shares only: \"أرسل خطاب لكل البنوك، ولأن ممكن عندك أسهم، تواصل بعد مع الشركة الكويتية للمقاصة. وتأكد دايماً من الجهة نفسها.\" Both: \"أرسل خطاب لكل البنوك، وابدأ بالبنك اللي يتعامل معه أهلك، ولأن ممكن عندك أسهم تواصل بعد مع الشركة الكويتية للمقاصة. وتأكد دايماً من الجهة نفسها.\" Neither/unknown: \"أرسل خطاب لكل البنوك، وكل ما تجمّع معلومات أكثر من أهلك، يصير بحثك أسهل. وتأكد دايماً من البنك.\" Copy the Kuwaiti dialect style exactly. Never promise money exists, never name amounts, never invent procedures, never mention a named bank, never ask for personal data. Always end by advising to confirm with the bank or relevant institution.";
 
 const VALID_Q1 = new Set(["father", "mother", "grandparent", "myself", "unsure"]);
 const VALID_Q2 = new Set(["before_2000", "2000_2009", "2010_2019", "unsure"]);
@@ -85,30 +85,69 @@ function describeAnswersForPrompt(q1: Q1, q2: Q2, q3: Q3, lang: Lang): string {
     "2010_2019": "2010-2019",
     unsure: "Not sure",
   };
-  const q3Map: Record<Q3, string> = {
-    specific_bank: "Yes, family uses a specific bank",
-    shares: "Possibly inherited or bought shares",
-    both: "Both a specific family bank and possible shares",
-    unsure: "Not sure",
+  const q3Map: Record<Q3, { familyBank: string; shares: string }> = {
+    specific_bank: { familyBank: "yes", shares: "no" },
+    shares: { familyBank: "no", shares: "yes" },
+    both: { familyBank: "yes", shares: "yes" },
+    unsure: { familyBank: "unknown", shares: "unknown" },
   };
   return [
     `lang=${lang}`,
     `Who might have opened an account: ${q1Map[q1]}`,
     `Approximate years: ${q2Map[q2]}`,
-    `Family bank or shares: ${q3Map[q3]}`,
+    `familyBank=${q3Map[q3].familyBank}`,
+    `shares=${q3Map[q3].shares}`,
   ].join("\n");
+}
+
+const BANK_NAMES = [
+  "national bank of kuwait", "nbk", "gulf bank", "commercial bank of kuwait", "cbk",
+  "al ahli bank of kuwait", "ahli united bank", "abk", "kuwait international bank", "kib",
+  "burgan bank", "warba bank", "boubyan bank", "kuwait finance house", "kfh",
+  "industrial bank of kuwait", "bank of bahrain and kuwait", "bbk", "hsbc bank middle east",
+  "first abu dhabi bank", "citibank", "qatar national bank", "doha bank", "mashreq bank",
+  "al rajhi bank", "industrial and commercial bank of china", "بنك الكويت الوطني", "الوطني",
+  "بنك الخليج", "البنك التجاري الكويتي", "البنك الأهلي الكويتي", "بنك الكويت الدولي",
+  "بنك برقان", "بنك وربة", "بنك بوبيان", "بيت التمويل الكويتي", "بنك الكويت الصناعي",
+  "بنك البحرين والكويت", "إتش إس بي سي الشرق الأوسط", "بنك أبوظبي الأول", "سيتي بنك",
+  "بنك قطر الوطني", "بنك الدوحة", "بنك المشرق", "مصرف الراجحي", "البنك الصناعي والتجاري الصيني",
+];
+
+function normalizeReplyText(text: string): string {
+  return text
+    .replace(/شركة الكويت للمقاصة|شركة المقاصة الكويتية|المقاصة الكويتية/g, "الشركة الكويتية للمقاصة")
+    .trim();
+}
+
+function isUnsafeReply(text: string): boolean {
+  if (text.length > 280) return true;
+  if (/[\d٠-٩۰-۹]/u.test(text)) return true;
+  if (/\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million)\b|(?:صفر|واحد|واحدة|اثنان|اثنين|ثلاثة|ثلاث|أربعة|اربعة|أربع|اربع|خمسة|خمس|ستة|ست|سبعة|سبع|ثمانية|ثمان|تسعة|تسع|عشرة|عشر|مئة|مائة|ألف|آلاف|مليون)/iu.test(text)) return true;
+  if (/(?:د\.?\s?ك|دينار(?:اً|ا)?|دنانير|فلس(?:اً|ا)?|kd\b|kwd\b|k\.d\.?)/iu.test(text)) return true;
+  const lower = text.toLocaleLowerCase("en");
+  return BANK_NAMES.some((name) => lower.includes(name.toLocaleLowerCase("en")));
 }
 
 const router: IRouter = Router();
 
 router.post("/danah", async (req, res) => {
   const body = req.body as Record<string, unknown> | undefined;
+  const allowedKeys = new Set(["q1", "q2", "q3", "lang"]);
   const q1 = typeof body?.q1 === "string" && VALID_Q1.has(body.q1) ? (body.q1 as Q1) : null;
   const q2 = typeof body?.q2 === "string" && VALID_Q2.has(body.q2) ? (body.q2 as Q2) : null;
   const q3 = typeof body?.q3 === "string" && VALID_Q3.has(body.q3) ? (body.q3 as Q3) : null;
-  const lang = typeof body?.lang === "string" && VALID_LANG.has(body.lang) ? (body.lang as Lang) : "ar";
+  const lang = typeof body?.lang === "string" && VALID_LANG.has(body.lang) ? (body.lang as Lang) : null;
 
-  if (!q1 || !q2 || !q3) {
+  if (
+    !body ||
+    Array.isArray(body) ||
+    Object.keys(body).length !== allowedKeys.size ||
+    Object.keys(body).some((key) => !allowedKeys.has(key)) ||
+    !q1 ||
+    !q2 ||
+    !q3 ||
+    !lang
+  ) {
     res.status(400).json({ error: "invalid_answers" });
     return;
   }
@@ -161,9 +200,9 @@ router.post("/danah", async (req, res) => {
       choices?: Array<{ message?: { content?: string | null } }>;
     };
     const rawContent = data.choices?.[0]?.message?.content;
-    const suggestion = typeof rawContent === "string" ? rawContent.trim() : "";
+    const suggestion = typeof rawContent === "string" ? normalizeReplyText(rawContent) : "";
 
-    if (!suggestion) {
+    if (!suggestion || isUnsafeReply(suggestion)) {
       res.json({ suggestion: fallback, source: "fallback" });
       return;
     }

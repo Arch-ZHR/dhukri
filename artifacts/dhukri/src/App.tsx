@@ -239,6 +239,13 @@ const copy = {
     shortWaiting: 'بانتظار الرد',
     shortMore: 'يطلبون معلومات',
     shortNone: 'لا يوجد',
+    groupFound: 'وُجد حساب',
+    groupMore: 'يطلبون معلومات',
+    groupWaiting: 'بانتظار الرد',
+    groupNone: 'لا يوجد',
+    groupNotSent: 'ما انرسل',
+    showUnsent: (count: number) => `عرض (${count})`,
+    hideUnsent: 'إخفاء',
     sentSummary: 'تم إرسالها',
     repliedSummary: 'تم الرد عليها',
     of: 'من',
@@ -498,6 +505,13 @@ const copy = {
     shortWaiting: 'Waiting',
     shortMore: 'More info',
     shortNone: 'No account',
+    groupFound: 'Found account',
+    groupMore: 'More information requested',
+    groupWaiting: 'Waiting for reply',
+    groupNone: 'No account',
+    groupNotSent: 'Not sent',
+    showUnsent: (count: number) => `Show (${count})`,
+    hideUnsent: 'Hide',
     sentSummary: 'sent',
     repliedSummary: 'replied',
     of: 'of',
@@ -1032,6 +1046,7 @@ function Workspace() {
   const [printingId, setPrintingId] = useState<string | null>(null);
   const [expandedBankId, setExpandedBankId] = useState<string | null>(null);
   const [openLetterId, setOpenLetterId] = useState<string | null>(null);
+  const [showUnsentBanks, setShowUnsentBanks] = useState(false);
 
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deletingData, setDeletingData] = useState(false);
@@ -1522,7 +1537,7 @@ function Workspace() {
           </div>
           <Link href="/future" className="future-entry-link" data-testid="link-future-entry">
             {t.futureCardTitle}
-            <ArrowLeft size={16} aria-hidden="true" />
+            {rtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
           </Link>
           <div className="hero-trust-ticks" aria-label={rtl ? 'معلومات الثقة' : 'Trust information'}>
             <span className="hero-trust-tick">
@@ -1936,21 +1951,22 @@ function Workspace() {
                   )}
                 </strong>
                 <div className="bank-summary-counts" data-testid="text-tracker-counts">
-                  <span>
-                    <span dir="ltr">{foundCount}</span> {t.shortFound}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    <span dir="ltr">{waitingCount}</span> {t.shortWaiting}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    <span dir="ltr">{moreCount}</span> {t.shortMore}
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    <span dir="ltr">{noneCount}</span> {t.shortNone}
-                  </span>
+                  <div className="bank-summary-stat found" data-testid="stat-tracker-found">
+                    <strong dir="ltr">{foundCount}</strong>
+                    <span>{t.shortFound}</span>
+                  </div>
+                  <div className="bank-summary-stat more" data-testid="stat-tracker-more">
+                    <strong dir="ltr">{moreCount}</strong>
+                    <span>{t.shortMore}</span>
+                  </div>
+                  <div className="bank-summary-stat waiting" data-testid="stat-tracker-waiting">
+                    <strong dir="ltr">{waitingCount}</strong>
+                    <span>{t.shortWaiting}</span>
+                  </div>
+                  <div className="bank-summary-stat none" data-testid="stat-tracker-none">
+                    <strong dir="ltr">{noneCount}</strong>
+                    <span>{t.shortNone}</span>
+                  </div>
                 </div>
               </div>
               <button className="button secondary summary-download-btn" onClick={downloadAllLetters} data-testid="button-download-all">
@@ -1986,7 +2002,31 @@ function Workspace() {
           </div>
         ) : (
           <div className="bank-request-list">
-            {inquiries.map((q) => {
+            {[
+              { key: 'found', label: t.groupFound, items: inquiries.filter((q) => q.sent && q.reply === 'found') },
+              { key: 'more', label: t.groupMore, items: inquiries.filter((q) => q.sent && q.reply === 'more') },
+              { key: 'pending', label: t.groupWaiting, items: inquiries.filter((q) => q.sent && q.reply === 'pending') },
+              { key: 'none', label: t.groupNone, items: inquiries.filter((q) => q.sent && q.reply === 'none') },
+              { key: 'not-sent', label: t.groupNotSent, items: inquiries.filter((q) => !q.sent) },
+            ].filter((group) => group.items.length > 0).map((group) => (
+              <section className={`tracker-status-group tracker-group-${group.key}`} key={group.key}>
+                <div className="tracker-group-heading">
+                  <h3>{group.label} <span dir="ltr">({group.items.length})</span></h3>
+                  {group.key === 'not-sent' && (
+                    <button
+                      type="button"
+                      className="tracker-unsent-toggle"
+                      onClick={() => setShowUnsentBanks((visible) => !visible)}
+                      aria-expanded={showUnsentBanks}
+                      data-testid="button-toggle-unsent-banks"
+                    >
+                      {showUnsentBanks ? t.hideUnsent : t.showUnsent(group.items.length)}
+                    </button>
+                  )}
+                </div>
+                {(group.key !== 'not-sent' || showUnsentBanks) && (
+                  <div className="tracker-group-items">
+                    {group.items.map((q) => {
               const bank = bankById(q.bankId);
               const status = statusFor(q);
               const isExpanded = expandedBankId === q.id || printingId === q.id;
@@ -2106,8 +2146,12 @@ function Workspace() {
                     </div>
                   )}
                 </article>
-              );
-            })}
+                    );
+                    })}
+                  </div>
+                )}
+              </section>
+            ))}
             {isDemoMode && (
               <div className="demo-bottom-cta">
                 <button
@@ -2120,8 +2164,8 @@ function Workspace() {
                 </button>
               </div>
             )}
-            <div className="notice info">
-              <Info size={17} style={{ flexShrink: 0 }} />
+            <div className="notice tracker-privacy-notice">
+              <ShieldCheck size={18} style={{ flexShrink: 0 }} />
               <div>
                 <strong>{t.privacy}</strong>
                 <p>

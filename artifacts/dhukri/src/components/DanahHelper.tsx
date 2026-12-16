@@ -140,7 +140,7 @@ function mapAnswersToForm(q1: DanahQ1, q2: DanahQ2, q3: DanahQ3): DanahFormFill 
   const openedByMap: Record<DanahQ1, OpenedBy> = {
     father: 'father',
     mother: 'mother',
-    grandparent: 'grandfather',
+    grandparent: 'relative',
     myself: 'myself',
     unsure: 'unsure',
   };
@@ -161,6 +161,8 @@ function mapAnswersToForm(q1: DanahQ1, q2: DanahQ2, q3: DanahQ3): DanahFormFill 
   let sharesHint: SharesHint | '' = '';
   if (q3 === 'shares' || q3 === 'both') {
     sharesHint = 'yes';
+  } else if (q3 === 'specific_bank') {
+    sharesHint = 'no';
   } else if (q3 === 'unsure') {
     sharesHint = 'unsure';
   }
@@ -206,6 +208,11 @@ export function DanahHelper({ lang, rtl, onFillForm }: DanahHelperProps) {
   const closeDialog = () => {
     abortRef.current?.abort();
     abortRef.current = null;
+    setStep(1);
+    setQ1(null);
+    setQ2(null);
+    setQ3(null);
+    setSuggestion('');
     setOpen(false);
     window.setTimeout(() => {
       triggerRef.current?.focus();
@@ -295,6 +302,7 @@ export function DanahHelper({ lang, rtl, onFillForm }: DanahHelperProps) {
         body: JSON.stringify({ q1: chosenQ1, q2: chosenQ2, q3: value, lang }),
         signal: controller.signal,
       });
+      if (controller.signal.aborted || abortRef.current !== controller) return;
 
       if (!response.ok) {
         setSuggestion(fallback);
@@ -307,7 +315,7 @@ export function DanahHelper({ lang, rtl, onFillForm }: DanahHelperProps) {
       setSuggestion(text || fallback);
       setStep('result');
     } catch {
-      if (controller.signal.aborted && !open) return;
+      if (controller.signal.aborted && abortRef.current !== controller) return;
       setSuggestion(fallback);
       setStep('result');
     } finally {
@@ -320,6 +328,11 @@ export function DanahHelper({ lang, rtl, onFillForm }: DanahHelperProps) {
     const mapped = mapAnswersToForm(q1, q2, q3);
     abortRef.current?.abort();
     abortRef.current = null;
+    setStep(1);
+    setQ1(null);
+    setQ2(null);
+    setQ3(null);
+    setSuggestion('');
     setOpen(false);
     onFillForm(mapped);
   };

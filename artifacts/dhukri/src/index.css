@@ -622,14 +622,68 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
 .bank-summary-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .bank-summary-heading { display: block; font-size: 20px; font-weight: 700; color: #F5EBDD; }
 .bank-summary-counts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  margin-top: 6px;
-  font-size: 13px;
-  color: #d6dce6;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
 }
+.bank-summary-stat {
+  min-width: 0;
+  min-height: 58px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 4px;
+  text-align: center;
+}
+.bank-summary-stat strong {
+  display: block;
+  font-size: 20px;
+  line-height: 1.1;
+  font-weight: 700;
+}
+.bank-summary-stat span {
+  display: block;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.bank-summary-stat.found { background: #e6f4ea; color: #1b6b3a; }
+.bank-summary-stat.more { background: #fdeceb; color: #9f3029; }
+.bank-summary-stat.waiting { background: #fef3dc; color: #7A5200; }
+.bank-summary-stat.none { background: #edf0f3; color: #475262; }
+.tracker-status-group { display: flex; flex-direction: column; gap: 8px; }
+.tracker-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+.tracker-group-heading h3 {
+  margin: 0;
+  color: #5B6475;
+  font-size: 13px;
+  font-weight: 700;
+}
+.tracker-group-heading h3 span { color: #7C5C24; }
+.tracker-unsent-toggle {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid #c9c0b1;
+  border-radius: 8px;
+  background: #fff;
+  color: #0F1B33;
+  font-size: 12px;
+  font-weight: 700;
+}
+.tracker-unsent-toggle:hover { background: #F5EBDD; border-color: #C9A35B; }
+.tracker-group-items { display: grid; gap: 10px; }
+.tracker-privacy-notice { margin-top: 4px; background: #F5EBDD; border-color: #e5d8bf; }
+.tracker-privacy-notice svg { color: #7C5C24; }
+.bank-request-list { display: flex; flex-direction: column; gap: 15px; }
 .summary-download-btn { background: rgba(245,235,221,.12); color: #F5EBDD; border: 1px solid rgba(201,163,91,.4); }
 .summary-download-btn:hover { background: #C9A35B; color: #0F1B33; border-color: #C9A35B; }
 
@@ -645,7 +699,6 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
 .navy-progress-track { background: rgba(255,255,255,.15); }
 .progress-fill { height: 100%; border-radius: inherit; background: #C9A35B; transition: width .25s ease; }
 
-.bank-request-list { display: grid; gap: 10px; }
 .bank-compact-card { padding: 0; overflow: hidden; }
 .bank-row-trigger {
   width: 100%;
@@ -1060,7 +1113,7 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
 .future-result-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .future-result-pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
 .future-result-pill.bank { background: #e6f4ea; color: #1b6b3a; }
-.future-result-pill.dividend { background: #e6effa; color: #1d4e89; }
+.future-result-pill.dividend { background: #F1E6D2; color: #7C5C24; }
 .future-result-amount { font-size: 17px; font-weight: 700; color: var(--gold-text); white-space: nowrap; }
 .future-result-name { font-size: 16px; font-weight: 700; color: #0F1B33; margin-top: 2px; }
 .future-result-detail { font-size: 13px; color: #546075; }
@@ -1088,6 +1141,7 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
 
 /* Desktop typography >= 1024px */
 @media (min-width: 1024px) {
+  .page-title-row > .page-back-button { display: none; }
   body { font-size: 17px; }
   .main { padding: 48px 0 76px; }
   .main.main-narrow { width: min(calc(100% - 48px), 760px); }
@@ -1169,7 +1223,7 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
   .home-stat-main,
   .home-stat-details { flex: none; }
   .home-stat-number { font-size: 56px; }
-  .home-stat-desc { white-space: nowrap; }
+  .home-stat-desc { white-space: normal; }
   .home-stat-source { font-size: 12px; opacity: .7; }
 }
 

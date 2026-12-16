@@ -937,12 +937,16 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
 .danger-confirm-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .found-accounts-box { margin-top: 14px; padding-top: 13px; border-top: 1px solid #eee8dc; }
+.found-accounts-box.compact { margin-top: 0; padding-top: 0; border-top: 0; }
 .found-accounts-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.found-accounts-empty-prompt { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+.found-accounts-empty-prompt p { margin: 0; color: #5B6475; font-size: 13px; line-height: 1.6; }
 .found-accounts-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .found-account-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid #e6dcc8; background: #faf6ee; border-radius: 9px; padding: 10px 12px; }
 .found-account-meta strong { display: block; font-size: 13px; color: #0F1B33; }
 .found-account-meta span { display: block; font-size: 12px; color: #5e6a7e; margin-top: 2px; }
 .found-account-form { margin-top: 12px; padding: 14px; border: 1px solid #e6e0d4; border-radius: 10px; background: #faf8f3; }
+.found-account-form.compact { margin-top: 0; }
 .found-account-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .sent-date-note { font-size: 12px; color: #5B6475; margin-top: 3px; }
 
@@ -1978,6 +1982,10 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
     font-size: 18px;
     font-weight: 700;
     line-height: 1.15;
+  }
+  .report-mobile-summary-chip strong.report-mobile-summary-phrase {
+    font-size: 12px;
+    line-height: 1.35;
   }
   .report-mobile-summary-chip span {
     font-size: 13px;

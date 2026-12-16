@@ -207,6 +207,8 @@ const copy = {
     sharesCardSourceAfter: '). ذُخري لا يطّلع على سجلات الأسهم.',
     openedYearPrefix: 'فُتح',
     reportFoundTitle: 'الحسابات اللي انوجدت',
+    reportAccountDetailsPrompt: 'أضف التفاصيل اللي عطاك إياها البنك (اختياري)',
+    addAccountDetails: 'أضف التفاصيل',
     accountDetailsNotAdded: 'تفاصيل الحساب غير مضافة',
     accountHistoryNotRecorded: 'تفاصيل الفتح غير مسجلة',
     accountStatusNotRecorded: 'الحالة غير مسجلة',
@@ -372,6 +374,7 @@ const copy = {
     accountTypePlaceholder: 'مثال: حساب توفير',
     yearOpenedLabel: 'سنة الفتح',
     accountStatusLabel: 'حالة الحساب',
+    accountStatusPlaceholder: 'اختار الحالة',
     accountStatusOptions: { active: 'نشط', dormant: 'خامل', closed: 'مغلق' },
     balanceLabel: 'الرصيد (د.ك)',
     balancePlaceholder: '0.000',
@@ -493,6 +496,8 @@ const copy = {
     sharesCardSourceAfter: '). Dhukri cannot access share records.',
     openedYearPrefix: 'Opened',
     reportFoundTitle: 'Accounts found',
+    reportAccountDetailsPrompt: 'Add the details the bank gave you (optional)',
+    addAccountDetails: 'Add details',
     accountDetailsNotAdded: 'Account details not added',
     accountHistoryNotRecorded: 'Opening details not recorded',
     accountStatusNotRecorded: 'Status not recorded',
@@ -659,6 +664,7 @@ const copy = {
     accountTypePlaceholder: 'Example: Savings',
     yearOpenedLabel: 'Year opened',
     accountStatusLabel: 'Account status',
+    accountStatusPlaceholder: 'Select a status',
     accountStatusOptions: { active: 'Active', dormant: 'Dormant', closed: 'Closed' },
     balanceLabel: 'Balance (KD)',
     balancePlaceholder: '0.000',
@@ -690,6 +696,24 @@ function formatBalance(raw: string, lang: Lang): string {
     maximumFractionDigits: 3,
   }).format(n);
   return lang === 'ar' ? `${formatted} د.ك` : `KD ${formatted}`;
+}
+
+function arabicReplySummary(count: number): ReactNode {
+  if (count === 0) return 'ما وصل أي رد';
+  if (count === 1) return 'وصل رد واحد';
+  if (count === 2) return 'وصلوا ردّين';
+  if (count <= 10) return <>وصلت <span dir="ltr">{count}</span> ردود</>;
+  return <>وصل <span dir="ltr">{count}</span> رد</>;
+}
+
+function arabicSentSummary(sentCount: number, totalCount: number): ReactNode {
+  let sentPhrase: ReactNode;
+  if (sentCount === 0) sentPhrase = 'ما انرسل أي خطاب';
+  else if (sentCount === 1) sentPhrase = 'انرسل خطاب واحد';
+  else if (sentCount === 2) sentPhrase = 'انرسل خطابين';
+  else if (sentCount <= 10) sentPhrase = <>انرسلت <span dir="ltr">{sentCount}</span> خطابات</>;
+  else sentPhrase = <>انرسل <span dir="ltr">{sentCount}</span> خطاب</>;
+  return <>{sentPhrase} من <span dir="ltr">{totalCount}</span></>;
 }
 
 function makeLetter(bank: BankInfo, p: Profile): string {
@@ -1122,6 +1146,12 @@ function Workspace() {
   const rtl = lang === 'ar';
 
   const activeBanks = isDemoMode ? demoBanks : realBanks;
+  const sortInquiriesByBankOrder = (items: Inquiry[]) => {
+    const order = new Map(activeBanks.map((bank, index) => [bank.id, index] as const));
+    return [...items].sort(
+      (a, b) => (order.get(a.bankId) ?? Number.MAX_SAFE_INTEGER) - (order.get(b.bankId) ?? Number.MAX_SAFE_INTEGER),
+    );
+  };
 
   const bankById = useCallback(
     (id: string): BankInfo => {
@@ -2108,6 +2138,16 @@ function Workspace() {
     const repliedCount = foundCount + moreCount + noneCount;
     const totalCount = Math.max(inquiries.length, activeBanks.length);
     const replyOptions: Reply[] = ['found', 'none', 'more', 'pending'];
+    const groups = [
+      { key: 'found', label: t.groupFound, items: sortInquiriesByBankOrder(inquiries.filter((q) => q.sent && q.reply === 'found')) },
+      { key: 'more', label: t.groupMore, items: sortInquiriesByBankOrder(inquiries.filter((q) => q.sent && q.reply === 'more')) },
+      { key: 'pending', label: t.groupWaiting, items: sortInquiriesByBankOrder(inquiries.filter((q) => q.sent && q.reply === 'pending')) },
+      { key: 'none', label: t.groupNone, items: sortInquiriesByBankOrder(inquiries.filter((q) => q.sent && q.reply === 'none')) },
+      { key: 'not-sent', label: t.groupNotSent, items: sortInquiriesByBankOrder(inquiries.filter((q) => !q.sent)) },
+    ].filter((group) => group.items.length > 0);
+    const hasOtherBankGroups = groups.some((group) => group.key !== 'not-sent');
+    const onlyUnsentGroup = groups.length === 1 && groups[0]?.key === 'not-sent';
+    const isUnsentExpanded = onlyUnsentGroup || showUnsentBanks;
 
     const toggleExpand = (id: string) => {
       setExpandedBankId((prev) => {
@@ -2127,7 +2167,7 @@ function Workspace() {
                 <strong className="bank-summary-heading" data-testid="text-tracker-heading">
                   {rtl ? (
                     <>
-                      انرسل <span dir="ltr">{sentCount}</span> من <span dir="ltr">{totalCount}</span> · وصلت <span dir="ltr">{repliedCount}</span> ردود
+                      {arabicSentSummary(sentCount, totalCount)} · {arabicReplySummary(repliedCount)}
                     </>
                   ) : (
                     <>
@@ -2187,32 +2227,26 @@ function Workspace() {
           </div>
         ) : (
           <div className="bank-request-list">
-            {[
-              { key: 'found', label: t.groupFound, items: inquiries.filter((q) => q.sent && q.reply === 'found') },
-              { key: 'more', label: t.groupMore, items: inquiries.filter((q) => q.sent && q.reply === 'more') },
-              { key: 'pending', label: t.groupWaiting, items: inquiries.filter((q) => q.sent && q.reply === 'pending') },
-              { key: 'none', label: t.groupNone, items: inquiries.filter((q) => q.sent && q.reply === 'none') },
-              { key: 'not-sent', label: t.groupNotSent, items: inquiries.filter((q) => !q.sent) },
-            ].filter((group) => group.items.length > 0).map((group) => (
+            {groups.map((group) => (
               <section
                 className={`tracker-status-group tracker-group-${group.key} ${group.key === 'pending' && showAllPendingBanks ? 'show-all' : ''}`}
                 key={group.key}
               >
                 <div className="tracker-group-heading">
                   <h3>{group.label} <span dir="ltr">({group.items.length})</span></h3>
-                  {group.key === 'not-sent' && (
+                  {group.key === 'not-sent' && hasOtherBankGroups && (
                     <button
                       type="button"
                       className="tracker-unsent-toggle"
                       onClick={() => setShowUnsentBanks((visible) => !visible)}
-                      aria-expanded={showUnsentBanks}
+                      aria-expanded={isUnsentExpanded}
                       data-testid="button-toggle-unsent-banks"
                     >
-                      {showUnsentBanks ? t.hideUnsent : t.showUnsent(group.items.length)}
+                      {isUnsentExpanded ? t.hideUnsent : t.showUnsent(group.items.length)}
                     </button>
                   )}
                 </div>
-                {(group.key !== 'not-sent' || showUnsentBanks) && (
+                {(group.key !== 'not-sent' || isUnsentExpanded) && (
                   <div className="tracker-group-items">
                     {group.items.map((q) => {
               const bank = bankById(q.bankId);
@@ -2403,6 +2437,7 @@ function Workspace() {
     const count = (r: Reply) => inquiries.filter((q) => q.sent && q.reply === r).length;
     const repliedCount = count('found') + count('none') + count('more');
     const pendingCount = count('pending');
+    const totalCount = Math.max(inquiries.length, activeBanks.length);
     const sharesGuidanceFirst = profile.sharesHint === 'yes' || profile.sharesHint === 'unsure';
     const sharesGuidanceCard = (placement: 'top' | 'bottom') => (
       <section
@@ -2449,7 +2484,14 @@ function Workspace() {
       ['moreCount', count('more')],
       ['pendingCount', count('pending')],
     ] as const;
-    const foundInquiries = inquiries.filter((q) => q.sent && q.reply === 'found');
+    const foundInquiries = sortInquiriesByBankOrder(inquiries.filter((q) => q.sent && q.reply === 'found'));
+    const reportAccountCopy = rtl
+      ? {
+          ...t,
+          balanceLabel: 'المبلغ (د.ك)',
+          accountStatusOptions: { active: 'فعّال', dormant: 'خامل', closed: 'مقفل' },
+        }
+      : t;
     const moveSharesCardToTop = foundInquiries.length === 0 && sharesGuidanceFirst;
     const foundAccountCards = foundInquiries.flatMap((q) => {
       const bank = bankById(q.bankId);
@@ -2468,42 +2510,49 @@ function Workspace() {
             </div>
             <span className="status-pill found">{t.shortFound}</span>
           </div>
-          {acc?.balance ? (
+          {acc ? (
+            <>
+              {acc.balance !== '' && (
             <strong className="report-account-amount" dir="ltr">
               {formatBalance(acc.balance, lang)}
             </strong>
-          ) : (
-            <span className="report-account-amount-missing">{t.amountNotRecorded}</span>
-          )}
-          <div className="report-account-chips">
-            <span className="report-account-meta-text">
-              {acc?.accountType ? <NumberedText text={acc.accountType} /> : t.accountDetailsNotAdded}
-              {' · '}
-              {acc?.yearOpened || acc?.openedBy ? (
-                <>
-                  {acc.yearOpened && (
-                    <>
-                      {t.openedYearPrefix}{' '}
-                      <span dir="ltr">{acc.yearOpened}</span>
-                    </>
-                  )}
-                  {acc.yearOpened && acc.openedBy && ' · '}
-                  {acc.openedBy &&
-                    `${t.openedByPrefix} ${
-                      lang === 'en'
-                        ? t.openedByOptions[acc.openedBy].toLocaleLowerCase('en')
-                        : t.openedByOptions[acc.openedBy]
-                    }`}
-                </>
-              ) : (
-                t.accountHistoryNotRecorded
               )}
-            </span>
-            <span className="report-account-chip">
-              {acc ? t.accountStatusOptions[acc.accountStatus] : t.accountStatusNotRecorded}
-            </span>
-          </div>
-          <a className="report-account-claim-link" href="#claim-guidance">{t.claimStepsLink}</a>
+              <div className="report-account-chips">
+                {acc.accountType && (
+                  <span className="report-account-meta-text"><NumberedText text={acc.accountType} /></span>
+                )}
+                {acc.yearOpened && (
+                  <span className="report-account-chip">
+                    {t.openedYearPrefix} <span dir="ltr">{acc.yearOpened}</span>
+                  </span>
+                )}
+                {acc.openedBy && (
+                  <span className="report-account-meta-text">
+                    {t.openedByPrefix}{' '}
+                    {lang === 'en'
+                      ? t.openedByOptions[acc.openedBy].toLocaleLowerCase('en')
+                      : t.openedByOptions[acc.openedBy]}
+                  </span>
+                )}
+                <span className="report-account-chip">
+                  {reportAccountCopy.accountStatusOptions[acc.accountStatus]}
+                </span>
+              </div>
+              <a className="report-account-claim-link" href="#claim-guidance">{t.claimStepsLink}</a>
+            </>
+          ) : (
+            <FoundAccountsPanel
+              bankRequestId={q.id}
+              accounts={[]}
+              yearOptions={yearOptions}
+              copy={reportAccountCopy}
+              onAdd={handleAddFoundAccount}
+              onDelete={handleDeleteFoundAccount}
+              compact
+              emptyPrompt={t.reportAccountDetailsPrompt}
+              addButtonLabel={t.addAccountDetails}
+            />
+          )}
         </article>
       ));
     });
@@ -2562,12 +2611,28 @@ function Workspace() {
           <h2 className="card-title">{t.inquiries}</h2>
           <div className="report-mobile-summary" aria-label={t.inquiries} data-testid="report-mobile-summary">
             <div className="report-mobile-summary-chip">
-              <strong dir="ltr">{sentCount}</strong>
-              <span>{t.mobileReportSent}</span>
+              {rtl ? (
+                <strong className="report-mobile-summary-phrase" dir="rtl">
+                  {arabicSentSummary(sentCount, totalCount)}
+                </strong>
+              ) : (
+                <>
+                  <strong dir="ltr">{sentCount}</strong>
+                  <span>{t.mobileReportSent}</span>
+                </>
+              )}
             </div>
             <div className="report-mobile-summary-chip">
-              <strong dir="ltr">{repliedCount}</strong>
-              <span>{t.mobileReportReplies}</span>
+              {rtl ? (
+                <strong className="report-mobile-summary-phrase" dir="rtl">
+                  {arabicReplySummary(repliedCount)}
+                </strong>
+              ) : (
+                <>
+                  <strong dir="ltr">{repliedCount}</strong>
+                  <span>{t.mobileReportReplies}</span>
+                </>
+              )}
             </div>
             <div className="report-mobile-summary-chip">
               <strong dir="ltr">{pendingCount}</strong>

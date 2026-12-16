@@ -167,6 +167,8 @@ const copy = {
     bankHelp: 'القائمة فيها 10 بنوك محلية و10 فروع بنوك أجنبية مسجلة عند بنك الكويت المركزي. أنت ترسل كل خطاب بنفسك من القنوات الرسمية للبنك.',
     demoBankHelp: 'هذي بنوك وهمية للتجربة بس.',
     selected: 'بنك مختار',
+    demoLettersReady: 'خطابات نورة كلها جاهزة',
+    demoTrackerCta: 'شوف خطابات نورة في المتابعة',
     generate: (count: number) => `جهّز خطاباتي (${count})`,
     requestSaveCaption: 'بنطلب منك تسجيل سريع عشان نحفظ خطاباتك',
     saveProfile: 'احفظ وكمل',
@@ -447,6 +449,8 @@ const copy = {
     bankHelp: "This list includes 10 local banks and 10 foreign bank branches listed by the Central Bank of Kuwait. You send each letter yourself through the bank's official channels.",
     demoBankHelp: 'These are fictional banks for the demo only.',
     selected: 'banks selected',
+    demoLettersReady: "Noura's letters are all ready",
+    demoTrackerCta: "See Noura's letters in Tracker",
     generate: (count: number) => `Prepare ${count} ${count === 1 ? 'letter' : 'letters'}`,
     requestSaveCaption: 'We’ll ask you to sign in briefly to save your letters.',
     saveProfile: 'Save and continue',
@@ -1934,7 +1938,11 @@ function Workspace() {
           </div>
           <div className="bank-selection-tools">
             <p className="selection-count">
-              <span dir="ltr">{selectedBanks.length}</span> {t.selected}
+              {isDemoMode ? t.demoLettersReady : (
+                <>
+                  <span dir="ltr">{selectedBanks.length}</span> {t.selected}
+                </>
+              )}
             </p>
             <button
               className="text-link selection-toggle"
@@ -1972,14 +1980,27 @@ function Workspace() {
             </div>
           </div>
           <div className="form-actions">
-            <button className="button request-generate-button" type="submit" disabled={savingRequest} data-testid="button-generate-letters">
-              {savingRequest ? t.saving : (
-                <span className="request-generate-label" dir={rtl ? 'rtl' : 'ltr'}>
-                  {t.generate(selectedBanks.length)}
-                </span>
-              )} {!savingRequest && (rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />)}
-            </button>
-            <p className="request-submit-caption">{t.requestSaveCaption}</p>
+            {isDemoMode ? (
+              <button
+                className="button request-generate-button request-demo-tracker-button"
+                type="button"
+                onClick={() => setPath('/banks')}
+                data-testid="button-demo-request-tracker"
+              >
+                {t.demoTrackerCta}
+              </button>
+            ) : (
+              <>
+                <button className="button request-generate-button" type="submit" disabled={savingRequest} data-testid="button-generate-letters">
+                  {savingRequest ? t.saving : (
+                    <span className="request-generate-label" dir={rtl ? 'rtl' : 'ltr'}>
+                      {t.generate(selectedBanks.length)}
+                    </span>
+                  )} {!savingRequest && (rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />)}
+                </button>
+                <p className="request-submit-caption">{t.requestSaveCaption}</p>
+              </>
+            )}
           </div>
         </form>
       </>

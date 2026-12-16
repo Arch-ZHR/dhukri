@@ -357,14 +357,16 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoHome }: FutureSimu
             </div>
           </div>
 
-          <button
-            type="button"
-            className="button hero-btn-primary future-cta"
-            onClick={() => setStep(2)}
-            data-testid="button-future-start"
-          >
-            {c.s1Btn} {rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
-          </button>
+          <div className="future-sticky-action">
+            <button
+              type="button"
+              className="button hero-btn-primary future-cta"
+              onClick={() => setStep(2)}
+              data-testid="button-future-start"
+            >
+              {c.s1Btn} {rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+            </button>
+          </div>
         </div>
       )}
 
@@ -392,16 +394,18 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoHome }: FutureSimu
 
           <div className="future-beige-note">{c.s2Note}</div>
 
-          <button
-            type="button"
-            className="button hero-btn-primary future-cta"
-            onClick={handleVerify}
-            disabled={verifying}
-            data-testid="button-future-verify"
-          >
-            {verifying ? c.s2Loading : c.s2Btn}
-            {!verifying && (rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />)}
-          </button>
+          <div className="future-sticky-action">
+            <button
+              type="button"
+              className="button hero-btn-primary future-cta"
+              onClick={handleVerify}
+              disabled={verifying}
+              data-testid="button-future-verify"
+            >
+              {verifying ? c.s2Loading : c.s2Btn}
+              {!verifying && (rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />)}
+            </button>
+          </div>
         </div>
       )}
 
@@ -442,14 +446,16 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoHome }: FutureSimu
             <div className="future-revoke-note">{c.s3Revoke}</div>
           </div>
 
-          <button
-            type="button"
-            className="button hero-btn-primary future-cta"
-            onClick={() => setStep(4)}
-            data-testid="button-future-consent"
-          >
-            {c.s3Btn} {rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
-          </button>
+          <div className="future-sticky-action">
+            <button
+              type="button"
+              className="button hero-btn-primary future-cta"
+              onClick={() => setStep(4)}
+              data-testid="button-future-consent"
+            >
+              {c.s3Btn} {rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+            </button>
+          </div>
         </div>
       )}
 
@@ -519,14 +525,16 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoHome }: FutureSimu
             ))}
           </div>
 
-          <button
-            type="button"
-            className="button hero-btn-primary future-cta"
-            onClick={() => setStep(6)}
-            data-testid="button-future-claim"
-          >
-            {c.s5Btn} {rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
-          </button>
+          <div className="future-sticky-action">
+            <button
+              type="button"
+              className="button hero-btn-primary future-cta"
+              onClick={() => setStep(6)}
+              data-testid="button-future-claim"
+            >
+              {c.s5Btn} {rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+            </button>
+          </div>
         </div>
       )}
 

@@ -2119,3 +2119,48 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
     box-shadow: 0 0 0 4px rgba(201,163,91,.2);
   }
 }
+
+@media (max-width: 767px) {
+  .request-demo-tracker-button {
+    min-height: 52px;
+    justify-content: center;
+    border-color: #C9A35B;
+    background: #C9A35B;
+    color: #0F1B33;
+    text-align: center;
+    white-space: normal;
+  }
+  .request-demo-tracker-button:hover {
+    border-color: #b18d4c;
+    background: #b18d4c;
+    color: #0F1B33;
+  }
+
+  .future-sticky-action {
+    position: sticky;
+    z-index: 30;
+    align-self: stretch;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    isolation: isolate;
+    width: 100%;
+    padding-top: 22px;
+  }
+  .future-sticky-action::before {
+    position: absolute;
+    z-index: 0;
+    inset: 0 -16px -12px;
+    background: linear-gradient(
+      180deg,
+      rgba(247,245,240,0) 0%,
+      rgba(247,245,240,.94) 48%,
+      #F7F5F0 100%
+    );
+    content: '';
+    pointer-events: none;
+  }
+  .future-sticky-action .future-cta {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+}

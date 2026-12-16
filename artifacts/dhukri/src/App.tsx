@@ -176,6 +176,10 @@ const copy = {
     emailInvalid: 'اكتب إيميل صحيح أو خله فاضي.',
     bankRequired: 'اختار بنك واحد على الأقل.',
     saved: 'جهّزنا خطاباتك. أرسل كل خطاب بنفسك من القنوات الرسمية للبنك.',
+    updateLetters: (count: number) => `حدّث خطاباتي (${count})`,
+    viewExistingLetters: 'شوف خطاباتك في المتابعة',
+    updatedLettersToast: 'تم تحديث خطاباتك ✓',
+    loadingUserLetters: 'نحمّل خطاباتك...',
     openedByLabel: 'مين ممكن فتح لك الحساب؟',
     openedByPlaceholder: 'اختار (اختياري)',
     openedByOptions: {
@@ -458,6 +462,10 @@ const copy = {
     emailInvalid: 'Enter a valid email address or leave it blank.',
     bankRequired: 'Select at least one bank.',
     saved: 'Your letters are ready. You send each letter yourself through the bank’s official channels.',
+    updateLetters: (count: number) => `Update my letters (${count})`,
+    viewExistingLetters: 'See my letters in Tracker',
+    updatedLettersToast: 'Your letters were updated ✓',
+    loadingUserLetters: 'Loading your letters...',
     openedByLabel: 'Who might have opened an account for you?',
     openedByPlaceholder: 'Choose an option (optional)',
     openedByOptions: {
@@ -503,7 +511,7 @@ const copy = {
     demoForeignBanksLabel: 'Fictional banks — Group 2 (10)',
     selectAllBanks: 'Select all',
     clearAllBanks: 'Clear all',
-    alreadyPrepared: 'A letter is already prepared for this bank',
+    alreadyPrepared: 'Letter ready',
     banksTitle: 'Tracker',
     banksSubtitle: 'Track your letters and record when each bank replies.',
     noBanks: 'No letters to track',
@@ -1060,6 +1068,7 @@ function Workspace() {
 
   const initialDemo = readDemoSession();
   const [user, setUser] = useState<User | null>(null);
+  const [loadedUserDataId, setLoadedUserDataId] = useState<string | null>(null);
   const [isDemoMode, setIsDemoMode] = useState<boolean>(() => initialDemo !== null);
   const [profile, setProfile] = useState<Profile>(() => initialDemo?.profile ?? emptyProfile);
   const [inquiries, setInquiries] = useState<Inquiry[]>(() => initialDemo?.inquiries ?? []);
@@ -1155,6 +1164,7 @@ function Workspace() {
   }, []);
 
   const hydrateFromSupabase = useCallback(async (activeUser: User) => {
+    setLoadedUserDataId(null);
     try {
       const data = await loadUserData(activeUser.id);
       if (isDemoModeRef.current) return;
@@ -1177,6 +1187,13 @@ function Workspace() {
           };
 
       setProfile(loadedProfile);
+      setRequestName(loadedProfile.name);
+      setRequestEmail(loadedProfile.email);
+      setRequestOpenedBy(loadedProfile.openedBy);
+      setRequestSharesHint(loadedProfile.sharesHint);
+      setRequestYearFrom(loadedProfile.yearFrom);
+      setRequestYearTo(loadedProfile.yearTo);
+      setRequestLanguage(loadedProfile.name ? loadedProfile.letterLanguage : null);
       const bankOrder = new Map(realBanks.map((b, i) => [b.id, i]));
       const sortedRows = [...data.bankRequests].sort(
         (a, b) => (bankOrder.get(a.bank_key) ?? 999) - (bankOrder.get(b.bank_key) ?? 999),
@@ -1203,6 +1220,7 @@ function Workspace() {
         }),
       );
       setFoundAccounts(data.foundAccounts);
+      setLoadedUserDataId(activeUser.id);
     } catch {
       /* Tables may not exist yet before the user runs supabase/setup.sql */
     }
@@ -1216,6 +1234,7 @@ function Workspace() {
       if (!active) return;
       const nextUser = data.session?.user ?? null;
       setUser(nextUser);
+      if (!nextUser) setLoadedUserDataId(null);
       if (nextUser && !isDemoModeRef.current) {
         void hydrateFromSupabase(nextUser);
       }
@@ -1230,6 +1249,7 @@ function Workspace() {
           void hydrateFromSupabase(nextUser);
         }
       } else if (!isDemoModeRef.current) {
+        setLoadedUserDataId(null);
         setProfile(emptyProfile);
         setInquiries([]);
         setFoundAccounts([]);
@@ -1256,6 +1276,23 @@ function Workspace() {
     setOpenLetterId(null);
     return () => window.cancelAnimationFrame(frame);
   }, [path]);
+
+  useLayoutEffect(() => {
+    if (path !== '/request' || !user) return;
+    clearDemoSession();
+    if (!isDemoMode && loadedUserDataId === user.id) return;
+    isDemoModeRef.current = false;
+    if (isDemoMode) setIsDemoMode(false);
+    setLoadedUserDataId(null);
+    setProfile(emptyProfile);
+    setInquiries([]);
+    setFoundAccounts([]);
+    void hydrateFromSupabase(user);
+  }, [path, user, isDemoMode, loadedUserDataId, hydrateFromSupabase]);
+
+  useEffect(() => {
+    if (path === '/request' && user && !isDemoMode) clearDemoSession();
+  }, [path, user, isDemoMode]);
 
   useEffect(() => {
     if (path !== trackedPathRef.current) {
@@ -1287,7 +1324,7 @@ function Workspace() {
       setRequestYearFrom(profile.yearFrom);
       setRequestYearTo(profile.yearTo);
       setRequestLanguage(profile.name ? profile.letterLanguage : null);
-      setSelectedBanks(activeBanks.filter((bank) => !inquiries.some((inquiry) => inquiry.bankId === bank.id)).map((bank) => bank.id));
+      setSelectedBanks(activeBanks.map((bank) => bank.id));
       setFormErrors({});
     }
   }, [path, profile, inquiries, activeBanks]);
@@ -1431,6 +1468,7 @@ function Workspace() {
     setUser(null);
     setIsDemoMode(false);
     isDemoModeRef.current = false;
+    setLoadedUserDataId(null);
     setProfile(emptyProfile);
     setInquiries([]);
     setFoundAccounts([]);
@@ -1516,6 +1554,10 @@ function Workspace() {
       if (isDemoMode) {
         setIsDemoMode(false);
         isDemoModeRef.current = false;
+        setLoadedUserDataId(null);
+        setProfile(emptyProfile);
+        setInquiries([]);
+        setFoundAccounts([]);
         void hydrateFromSupabase(user);
       }
       setPath('/request');
@@ -1646,7 +1688,35 @@ function Workspace() {
   );
 
   const Request = () => {
-    const availableBanks = activeBanks.filter((bank) => !inquiries.some((item) => item.bankId === bank.id));
+    const availableBanks = user ? realBanks : activeBanks;
+    const isRequestDemo = isDemoMode && !user;
+    const userRowsReady = !user || (!isDemoMode && loadedUserDataId === user.id);
+    const supabaseInquiryByBankId = new Map<string, Inquiry>(
+      userRowsReady && user && !isDemoMode
+        ? inquiries.map((inquiry) => [inquiry.bankId, inquiry] as const)
+        : [],
+    );
+    const selectedExistingCount = selectedBanks.filter((id) => supabaseInquiryByBankId.has(id)).length;
+    const selectedNewCount = selectedBanks.length - selectedExistingCount;
+    const selectedLetterLanguage = requestLanguage ?? lang;
+    const requestProfileChanged =
+      requestName.trim() !== profile.name ||
+      requestEmail.trim() !== profile.email ||
+      requestOpenedBy !== profile.openedBy ||
+      requestSharesHint !== profile.sharesHint ||
+      requestYearFrom !== profile.yearFrom ||
+      requestYearTo !== profile.yearTo ||
+      selectedLetterLanguage !== profile.letterLanguage;
+    const showExistingLettersLink =
+      !!user &&
+      userRowsReady &&
+      selectedBanks.length > 0 &&
+      selectedBanks.every((id) => supabaseInquiryByBankId.has(id)) &&
+      !requestProfileChanged;
+    const submitLabel =
+      selectedExistingCount > 0
+        ? t.updateLetters(selectedExistingCount)
+        : t.generate(selectedNewCount);
     const toggle = (id: string) => {
       setSelectedBanks((old) => (old.includes(id) ? old.filter((x) => x !== id) : [...old, id]));
       setFormErrors((old) => ({ ...old, banks: undefined }));
@@ -1655,17 +1725,16 @@ function Workspace() {
       setFormErrors((old) => ({ ...old, [field]: value || undefined }));
     const renderBank = (bank: BankInfo) => {
       const isSelected = selectedBanks.includes(bank.id);
-      const isPrepared = !availableBanks.some((item) => item.id === bank.id);
+      const isPrepared = supabaseInquiryByBankId.has(bank.id);
       return (
         <label
-          className={`bank-option ${isSelected ? 'selected' : ''} ${isPrepared ? 'disabled' : ''}`}
+          className={`bank-option ${isSelected ? 'selected' : ''}`}
           key={bank.id}
           data-testid={`option-bank-${bank.id}`}
         >
           <input
             type="checkbox"
             checked={isSelected}
-            disabled={isPrepared}
             onChange={() => toggle(bank.id)}
             data-testid={`checkbox-bank-${bank.id}`}
           />
@@ -1681,15 +1750,19 @@ function Workspace() {
 
     const submit = async (e: FormEvent) => {
       e.preventDefault();
+      if (user && (!userRowsReady || isDemoMode)) {
+        showNotice(t.loadingUserLetters);
+        return;
+      }
       const errors: typeof formErrors = {};
       if (!requestName.trim()) errors.name = t.nameRequired;
       if (requestEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(requestEmail.trim())) errors.email = t.emailInvalid;
-      const newBankIds = selectedBanks.filter((id) => availableBanks.some((bank) => bank.id === id));
-      if (newBankIds.length === 0) errors.banks = t.bankRequired;
+      const existingInquiryIds = new Set(inquiries.map((inquiry) => inquiry.bankId));
+      const newBankIds = selectedBanks.filter((id) => !existingInquiryIds.has(id));
+      if (selectedBanks.length === 0) errors.banks = t.bankRequired;
       setFormErrors(errors);
       if (Object.keys(errors).length > 0) return;
 
-      const selectedLetterLanguage = requestLanguage ?? lang;
       const p: Profile = {
         name: requestName.trim(),
         email: requestEmail.trim(),
@@ -1704,32 +1777,36 @@ function Workspace() {
         setSavingRequest(true);
         try {
           await saveRequestProfile(user.id, p);
-          const inserted = await upsertBankRequests(
+          const savedRows = await upsertBankRequests(
             user.id,
-            newBankIds.map((bankId) => bankById(bankId)),
+            selectedBanks.map((bankId) => {
+              const existing = supabaseInquiryByBankId.get(bankId);
+              return {
+                ...bankById(bankId),
+                status: existing ? toDbStatus(existing.sent, existing.reply) : 'not_sent',
+                sentAt: existing?.sentAt ?? null,
+              };
+            }),
           );
           setProfile(p);
-          const refreshedExisting = inquiries.map((q) => ({
-            ...q,
-            letter: makeLetter(bankById(q.bankId), p),
-            letterLanguage: selectedLetterLanguage,
-          }));
-          const freshFromDb: Inquiry[] = inserted
-            .filter((row) => !inquiries.some((q) => q.bankId === row.bank_key))
-            .map((row) => {
-              const mapped = fromDbStatus(row.status);
-              return {
-                id: row.id,
-                bankId: row.bank_key,
-                letter: makeLetter(bankById(row.bank_key), p),
-                letterLanguage: selectedLetterLanguage,
-                sent: mapped.sent,
-                sentAt: row.sent_at,
-                reply: mapped.reply,
-              };
+          const nextInquiries = new Map<string, Inquiry>(
+            inquiries.map((inquiry) => [inquiry.bankId, inquiry] as const),
+          );
+          savedRows.forEach((row) => {
+            const mapped = fromDbStatus(row.status);
+            const bank = bankById(row.bank_key);
+            nextInquiries.set(row.bank_key, {
+              id: row.id,
+              bankId: row.bank_key,
+              letter: makeLetter(bank, p),
+              letterLanguage: selectedLetterLanguage,
+              sent: mapped.sent,
+              sentAt: row.sent_at,
+              reply: mapped.reply,
             });
-          setInquiries([...refreshedExisting, ...freshFromDb]);
-          showNotice(t.saved);
+          });
+          setInquiries([...nextInquiries.values()]);
+          showNotice(t.updatedLettersToast);
           setPath('/banks');
         } catch {
           showNotice(t.saveError);
@@ -1740,6 +1817,7 @@ function Workspace() {
       }
 
       setProfile(p);
+      const selectedIds = new Set(selectedBanks);
       const fresh: Inquiry[] = newBankIds.map((bankId) => ({
         id: `req-${bankId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         bankId,
@@ -1752,8 +1830,9 @@ function Workspace() {
       setInquiries((old) => [
         ...old.map((q) => ({
           ...q,
-          letter: makeLetter(bankById(q.bankId), p),
-          letterLanguage: selectedLetterLanguage,
+          ...(selectedIds.has(q.bankId)
+            ? { letter: makeLetter(bankById(q.bankId), p), letterLanguage: selectedLetterLanguage }
+            : {}),
         })),
         ...fresh,
       ]);
@@ -1933,12 +2012,12 @@ function Workspace() {
           <div className="card-head">
             <div>
               <h2 className="card-title">{t.bankTitle}</h2>
-              <p className="card-note"><NumberedText text={isDemoMode ? t.demoBankHelp : t.bankHelp} /></p>
+              <p className="card-note"><NumberedText text={isRequestDemo ? t.demoBankHelp : t.bankHelp} /></p>
             </div>
           </div>
           <div className="bank-selection-tools">
             <p className="selection-count">
-              {isDemoMode ? t.demoLettersReady : (
+              {isRequestDemo ? t.demoLettersReady : (
                 <>
                   <span dir="ltr">{selectedBanks.length}</span> {t.selected}
                 </>
@@ -1956,15 +2035,15 @@ function Workspace() {
             </button>
           </div>
           <div className="bank-selection-list" ref={banksSectionRef} tabIndex={-1} aria-label={t.bankTitle}>
-            <h3 className="bank-group-title"><NumberedText text={isDemoMode ? t.demoLocalBanksLabel : t.localBanksLabel} /></h3>
-            <div className="bank-grid">{activeBanks.slice(0, 10).map(renderBank)}</div>
+            <h3 className="bank-group-title"><NumberedText text={isRequestDemo ? t.demoLocalBanksLabel : t.localBanksLabel} /></h3>
+            <div className="bank-grid">{availableBanks.slice(0, 10).map(renderBank)}</div>
             <details className="foreign-bank-group">
               <summary>
                 <span>
-                  <NumberedText text={isDemoMode ? t.demoForeignBanksLabel : t.foreignBanksLabel} />
+                  <NumberedText text={isRequestDemo ? t.demoForeignBanksLabel : t.foreignBanksLabel} />
                 </span>
               </summary>
-              <div className="bank-grid">{activeBanks.slice(10).map(renderBank)}</div>
+              <div className="bank-grid">{availableBanks.slice(10).map(renderBank)}</div>
             </details>
             {formErrors.banks && (
               <p className="error-text" id="banks-error" role="alert">
@@ -1980,7 +2059,7 @@ function Workspace() {
             </div>
           </div>
           <div className="form-actions">
-            {isDemoMode ? (
+            {isRequestDemo ? (
               <button
                 className="button request-generate-button request-demo-tracker-button"
                 type="button"
@@ -1989,14 +2068,27 @@ function Workspace() {
               >
                 {t.demoTrackerCta}
               </button>
+            ) : showExistingLettersLink ? (
+              <button
+                className="button request-generate-button"
+                type="button"
+                onClick={() => setPath('/banks')}
+                data-testid="button-view-existing-letters"
+              >
+                {t.viewExistingLetters}
+              </button>
             ) : (
               <>
-                <button className="button request-generate-button" type="submit" disabled={savingRequest} data-testid="button-generate-letters">
-                  {savingRequest ? t.saving : (
-                    <span className="request-generate-label" dir={rtl ? 'rtl' : 'ltr'}>
-                      {t.generate(selectedBanks.length)}
-                    </span>
-                  )} {!savingRequest && (rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />)}
+                <button
+                  className="button request-generate-button"
+                  type="submit"
+                  disabled={savingRequest || !userRowsReady}
+                  data-testid="button-generate-letters"
+                >
+                  {savingRequest ? t.saving : userRowsReady ? submitLabel : t.loadingUserLetters}
+                  {userRowsReady && !savingRequest && (
+                    rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />
+                  )}
                 </button>
                 <p className="request-submit-caption">{t.requestSaveCaption}</p>
               </>
@@ -2637,8 +2729,14 @@ function Workspace() {
 
   const handleAuthSuccess = (mode: 'login' | 'signup') => {
     clearDemoSession();
+    if (isDemoModeRef.current) {
+      setProfile(emptyProfile);
+      setInquiries([]);
+      setFoundAccounts([]);
+    }
     setIsDemoMode(false);
     isDemoModeRef.current = false;
+    setLoadedUserDataId(null);
     showNotice(mode === 'signup' ? t.authCreatedToast : t.authWelcomeToast);
     setPath('/request');
   };

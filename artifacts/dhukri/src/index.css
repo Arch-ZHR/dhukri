@@ -2220,3 +2220,18 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
     margin: 14px 0 0;
   }
 }
+
+.bank-already-prepared {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border: 1px solid rgba(201,163,91,.45);
+  border-radius: 999px;
+  background: #F5EBDD;
+  color: #7C5C24;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}

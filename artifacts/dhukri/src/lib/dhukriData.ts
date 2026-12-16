@@ -142,7 +142,13 @@ export async function saveRequestProfile(userId: string, profile: Profile) {
 
 export async function upsertBankRequests(
   userId: string,
-  selected: Array<{ id: string; ar: string; en: string }>,
+  selected: Array<{
+    id: string;
+    ar: string;
+    en: string;
+    status?: DbBankStatus;
+    sentAt?: string | null;
+  }>,
 ): Promise<DbBankRequestRow[]> {
   if (!supabase) throw new Error('Supabase is not configured');
   if (selected.length === 0) return [];
@@ -154,14 +160,14 @@ export async function upsertBankRequests(
     bank_name_ar: bank.ar,
     bank_name_en: bank.en,
     is_custom: false,
-    status: 'not_sent' as DbBankStatus,
-    sent_at: null,
+    status: bank.status ?? 'not_sent',
+    sent_at: bank.sentAt ?? null,
     updated_at: now,
   }));
 
   const { data, error } = await supabase
     .from('bank_requests')
-    .upsert(rows, { onConflict: 'user_id,bank_key', ignoreDuplicates: true })
+    .upsert(rows, { onConflict: 'user_id,bank_key', ignoreDuplicates: false })
     .select('*');
 
   if (error) throw error;

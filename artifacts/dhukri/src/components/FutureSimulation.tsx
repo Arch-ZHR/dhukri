@@ -108,7 +108,7 @@ const futureCopy = {
     stepNames: ['Your identity', 'Your consent', 'Search', 'Result', 'Claim'],
     stepLabel: (step: number, name: string) => `Step ${step} of 5 · ${name}`,
     pill: 'Dhukri: the future',
-    s1Title: 'Search every bank with one consent',
+    s1Title: 'Dhukri, coming next',
     s1Text:
       "Once connected to CBK's Open Banking framework, Dhukri would ask banks for you, with your consent. (Dhukri is not connected today.)",
     s1Ticks: [

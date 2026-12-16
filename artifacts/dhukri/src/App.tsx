@@ -151,7 +151,7 @@ const copy = {
     profileEmpty: 'لم تضف اسمك بعد',
     localOnly: 'محفوظ في حسابك الخاص',
     requestTitle: 'جهّز طلبك',
-    requestSubtitle: 'أدخل الحد الأدنى من المعلومات، ثم اختر بنكاً أو أكثر لإعداد خطاب مستقل لكل بنك.',
+    requestSubtitle: 'اكتب اللي نحتاجه بس، واختار البنوك',
     details: 'بياناتك الأساسية',
     nameLabel: 'الاسم الكامل',
     namePlaceholder: 'كما تود أن يظهر في الخطاب',
@@ -161,7 +161,7 @@ const copy = {
     bankTitle: 'اختر البنوك',
     bankHelp: 'القائمة تضم 10 بنوك محلية و10 فروع لبنوك أجنبية مدرجة لدى بنك الكويت المركزي. ترسل كل خطاب بنفسك عبر القنوات الرسمية للبنك.',
     selected: 'بنوك مختارة',
-    generate: 'إنشاء الخطابات',
+    generate: (count: number) => `جهّز خطاباتي (${count})`,
     saveProfile: 'احفظ وتابع',
     nameRequired: 'يرجى إدخال الاسم الكامل.',
     emailInvalid: 'يرجى إدخال بريد إلكتروني صحيح أو تركه فارغاً.',
@@ -266,7 +266,7 @@ const copy = {
       'اسأل عن إثبات الهوية والمستندات المطلوبة وطريقة التحقق من صفتك.',
       'لا تدفع رسوماً لوسيط ولا تشارك كلمة مرور أو رمز تحقق.',
     ],
-    safety: 'تنبيه مهم',
+    safety: 'انتبه',
     safetyText: 'ذُخري أداة تنظيم مجانية فقط. لا تضمن العثور على حساب أو استرداد أموال، ولا تمثل بنكاً أو جهة حكومية. لا توجد مدفوعات أو خدمة إرسال آلي.',
     footer: 'خيط يوصلك لحقّك',
     footerNote: 'لا تشارك أرقام الهوية أو الحسابات أو كلمات المرور هنا.',
@@ -287,7 +287,7 @@ const copy = {
     privacyPageSubtitle: 'كيف نحمي بياناتك؟',
     privacyPoints: [
       'بياناتك محفوظة في حسابك الخاص، ومحد يشوفها غيرك.',
-      'نستخدم صلاحيات حماية على مستوى الصفوف بحيث لا يمكن لأي مستخدم آخر رؤية أو تعديل بياناتك.',
+      'ما أحد غيرك يقدر يشوف أو يعدّل بياناتك',
       'لا نطلب أو نخزن رقم البطاقة المدنية أو رقم الحساب المصرفي أو الأرقام السرية للبنوك.',
       'يمكنك حذف جميع بياناتك المحفوظة في أي وقت من هذه الصفحة.',
     ],
@@ -318,7 +318,7 @@ const copy = {
     notFoundText: 'لم نتمكن من العثور على هذه الصفحة.',
     authEyebrow: 'الحساب',
     authTitle: 'حسابك في ذُخري',
-    authSubtitle: 'أنشئ حساباً أو سجّل دخولك لحفظ طلباتك والردود بأمان في حسابك الخاص.',
+    authSubtitle: 'سوّ حساب أو سجّل دخولك',
     authTabCreate: 'إنشاء حساب',
     authTabLogin: 'تسجيل الدخول',
     authNameLabel: 'الاسم',
@@ -417,7 +417,7 @@ const copy = {
     profileEmpty: 'Your name is not added yet',
     localOnly: 'Saved in your private account',
     requestTitle: 'Prepare your request',
-    requestSubtitle: 'Enter only what is needed, then choose one or more banks to prepare a separate letter for each.',
+    requestSubtitle: 'Enter only what you need, then choose banks.',
     details: 'Your basic details',
     nameLabel: 'Full name',
     namePlaceholder: 'As you want it to appear on the letter',
@@ -427,7 +427,7 @@ const copy = {
     bankTitle: 'Choose banks',
     bankHelp: "This list includes 10 local banks and 10 foreign bank branches listed by the Central Bank of Kuwait. You send each letter yourself through the bank's official channels.",
     selected: 'banks selected',
-    generate: 'Prepare letters',
+    generate: (count: number) => `Prepare ${count} ${count === 1 ? 'letter' : 'letters'}`,
     saveProfile: 'Save and continue',
     nameRequired: 'Enter your full name.',
     emailInvalid: 'Enter a valid email address or leave it blank.',
@@ -494,7 +494,7 @@ const copy = {
     replyLabel: 'Record the bank’s reply',
     pending: 'Waiting',
     found: 'Found',
-    none: 'None',
+    none: 'No account',
     more: 'More info',
     updated: 'Status updated',
     letterHint: 'Fill the Civil ID blank by hand before sending. Check the bank’s requirements and official channel.',
@@ -553,7 +553,7 @@ const copy = {
     privacyPageSubtitle: 'How your data is protected',
     privacyPoints: [
       'Your data is saved in your private account, and only you can see it.',
-      'Row-level security ensures no other user can view or change your records.',
+      'No other user can see or change your data',
       'We never ask for or store Civil ID numbers, bank account numbers, or bank PINs.',
       'You can delete all of your saved data at any time from this page.',
     ],
@@ -584,7 +584,7 @@ const copy = {
     notFoundText: 'We could not find that page.',
     authEyebrow: 'Account',
     authTitle: 'Your Dhukri account',
-    authSubtitle: 'Create an account or log in to save your requests and replies privately.',
+    authSubtitle: 'Create an account or sign in',
     authTabCreate: 'Create account',
     authTabLogin: 'Log in',
     authNameLabel: 'Name',
@@ -1906,7 +1906,7 @@ function Workspace() {
           </div>
           <div className="form-actions">
             <button className="button" type="submit" disabled={savingRequest} data-testid="button-generate-letters">
-              {savingRequest ? t.saving : t.generate} {!savingRequest && (rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />)}
+              {savingRequest ? t.saving : <NumberedText text={t.generate(selectedBanks.length)} />} {!savingRequest && (rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />)}
             </button>
           </div>
         </form>
@@ -2267,7 +2267,12 @@ function Workspace() {
                     </>
                   )}
                   {acc.yearOpened && acc.openedBy && ' · '}
-                  {acc.openedBy && `${t.openedByPrefix} ${t.openedByOptions[acc.openedBy]}`}
+                  {acc.openedBy &&
+                    `${t.openedByPrefix} ${
+                      lang === 'en'
+                        ? t.openedByOptions[acc.openedBy].toLocaleLowerCase('en')
+                        : t.openedByOptions[acc.openedBy]
+                    }`}
                 </>
               ) : (
                 t.accountHistoryNotRecorded

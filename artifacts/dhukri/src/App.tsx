@@ -111,6 +111,7 @@ const copy = {
     lang: 'English',
     pageTitle: 'ذُخري | خيط يوصلك لحقّك',
     heroPill: 'خيط يوصلك لحقّك',
+    mobileHeroPill: 'في بنوك الكويت 90 مليون د.ك منسية',
     headline: 'وين راحت حساباتي؟',
     homeSubtitle: 'اكتب بياناتك مرة وحدة، ونجهّز لك خطاب رسمي لكل بنك في الكويت، وتتابع الردود من مكان واحد.',
     moneyMessage: 'ما ننقل أي فلوس، ونجهز لك الخطابات وأنت ترسلها للبنوك عبر قنواتها الرسمية',
@@ -126,6 +127,7 @@ const copy = {
     demoReportHeroNote: 'بيانات وهمية للتوضيح',
     futureBanner: 'نموذج توضيحي · محاكاة لذُخري بعد الربط مع البنوك',
     futureCardTitle: 'شوف ذُخري في المستقبل',
+    futureSimulationBadge: 'محاكاة',
     futureCardSubtitle: 'محاكاة: كيف يشتغل ذُخري لما يرتبط بالبنوك',
     statLead: 'في بنوك الكويت حسابات منسية بقيمة',
     statNumber: '90 مليون د.ك',
@@ -378,6 +380,7 @@ const copy = {
     lang: 'العربية',
     pageTitle: "Dhukri | The thread back to what's yours",
     heroPill: "The thread back to what's yours",
+    mobileHeroPill: 'KD 90 million forgotten in Kuwaiti banks',
     headline: 'What happened to my accounts?',
     homeSubtitle: 'Enter your details once, we prepare an official letter for every bank in Kuwait, and you track all replies in one place.',
     moneyMessage: "We never move money. We prepare the letters, and you send them through each bank's official channels",
@@ -393,6 +396,7 @@ const copy = {
     demoReportHeroNote: 'Fictional data for illustration only',
     futureBanner: 'Demo prototype · a simulation of Dhukri once connected to banks',
     futureCardTitle: 'See Dhukri in the future',
+    futureSimulationBadge: 'Simulation',
     futureCardSubtitle: 'Simulation: how Dhukri works once connected to banks',
     statLead: 'Forgotten accounts in Kuwaiti banks total',
     statNumber: 'KD 90 million',
@@ -1526,13 +1530,17 @@ function Workspace() {
             className="home-brand-symbol"
             src="/assets/dhukri-symbol-light-transparent.png"
             alt={rtl ? 'شعار ذُخري' : 'Dhukri brand symbol'}
+            width={1713}
+            height={811}
+            fetchPriority="high"
           />
         </div>
 
         <div className="home-hero-copy">
           <div className="hero-pill" data-testid="pill-hero-tagline">
             <span className="hero-pill-dot" aria-hidden="true" />
-            <span>{t.heroPill}</span>
+            <span className="hero-pill-desktop">{t.heroPill}</span>
+            <span className="hero-pill-mobile"><NumberedText text={t.mobileHeroPill} /></span>
           </div>
           <h1 className="hero-headline">{t.headline}</h1>
           <p className="hero-subline">{t.homeSubtitle}</p>
@@ -1545,7 +1553,8 @@ function Workspace() {
             </button>
           </div>
           <Link href="/future" className="future-entry-link" data-testid="link-future-entry">
-            {t.futureCardTitle}
+            <span className="future-entry-label">{t.futureCardTitle}</span>
+            <span className="future-entry-badge">{t.futureSimulationBadge}</span>
             {rtl ? <ArrowLeft size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}
           </Link>
           <div className="hero-trust-ticks" aria-label={rtl ? 'معلومات الثقة' : 'Trust information'}>

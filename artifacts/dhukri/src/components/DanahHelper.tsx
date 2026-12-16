@@ -35,7 +35,7 @@ const danahCopy = {
     tag: 'مساعد ذكي',
     close: 'إغلاق',
     stepLabel: (step: number) => `سؤال ${step} من 3`,
-    q1: 'مين ممكن فتح لك حساب وأنت صغير؟',
+    q1: 'مين ممكن فتح لك حساب بصغرك؟',
     q1Options: [
       { value: 'father', label: 'الأب' },
       { value: 'mother', label: 'الأم' },
@@ -161,8 +161,6 @@ function mapAnswersToForm(q1: DanahQ1, q2: DanahQ2, q3: DanahQ3): DanahFormFill 
   let sharesHint: SharesHint | '' = '';
   if (q3 === 'shares' || q3 === 'both') {
     sharesHint = 'yes';
-  } else if (q3 === 'specific_bank') {
-    sharesHint = 'no';
   } else if (q3 === 'unsure') {
     sharesHint = 'unsure';
   }
@@ -173,6 +171,20 @@ function mapAnswersToForm(q1: DanahQ1, q2: DanahQ2, q3: DanahQ3): DanahFormFill 
     yearTo,
     sharesHint,
   };
+}
+
+function BdiYearRanges({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\d{4}[–—-]\d{4})/g).map((part, index) =>
+        /^\d{4}[–—-]\d{4}$/.test(part) ? (
+          <bdi dir="ltr" key={`${part}-${index}`}>{part}</bdi>
+        ) : (
+          <NumberedText text={part} key={`${part}-${index}`} />
+        ),
+      )}
+    </>
+  );
 }
 
 function PearlIcon({ size = 34 }: { size?: number }) {
@@ -383,6 +395,7 @@ export function DanahHelper({ lang, rtl, onFillForm }: DanahHelperProps) {
             lang={lang}
             data-testid="dialog-danah"
           >
+              <div className="danah-grab-handle" aria-hidden="true" />
             <header className="danah-dialog-header">
               <div className="danah-identity">
                 <PearlIcon size={38} />
@@ -409,8 +422,26 @@ export function DanahHelper({ lang, rtl, onFillForm }: DanahHelperProps) {
             </header>
 
             {typeof step === 'number' && (
-              <div className="danah-progress-bar" data-testid="text-danah-step">
-                <NumberedText text={c.stepLabel(step)} />
+              <div
+                className="danah-progress-bar"
+                data-testid="text-danah-step"
+                role="progressbar"
+                aria-valuemin={1}
+                aria-valuemax={3}
+                aria-valuenow={step}
+                aria-label={c.stepLabel(step)}
+              >
+                <span className="danah-progress-label" aria-hidden="true">
+                  <NumberedText text={c.stepLabel(step)} />
+                </span>
+                <span className="danah-progress-segments" aria-hidden="true">
+                  {[1, 2, 3].map((segment) => (
+                    <span
+                      key={segment}
+                      className={`danah-progress-segment ${segment <= step ? 'complete' : ''}`}
+                    />
+                  ))}
+                </span>
               </div>
             )}
 
@@ -451,14 +482,14 @@ export function DanahHelper({ lang, rtl, onFillForm }: DanahHelperProps) {
                             onClick={() => handleSelectQ2(opt.value)}
                             data-testid={`chip-danah-q2-${opt.value}`}
                           >
-                            <NumberedText text={opt.label} />
+                            <BdiYearRanges text={opt.label} />
                           </button>
                         ))}
                       </div>
                     )}
                     {step !== 2 && q2 && (
                       <div className="danah-bubble danah-bubble-user">
-                        <NumberedText text={labelForQ2(q2)} />
+                        <BdiYearRanges text={labelForQ2(q2)} />
                       </div>
                     )}
                   </>
@@ -513,7 +544,7 @@ export function DanahHelper({ lang, rtl, onFillForm }: DanahHelperProps) {
                         <div>
                           <dt>{c.summaryQ2}</dt>
                           <dd>
-                            <NumberedText text={labelForQ2(q2)} />
+                            <BdiYearRanges text={labelForQ2(q2)} />
                           </dd>
                         </div>
                         <div>
@@ -525,7 +556,7 @@ export function DanahHelper({ lang, rtl, onFillForm }: DanahHelperProps) {
 
                     <div className="danah-suggestion-card" data-testid="card-danah-suggestion">
                       <span className="danah-suggestion-label">{c.suggestionTitle}</span>
-                      <p className="danah-suggestion-text">{suggestion}</p>
+                      <p className="danah-suggestion-text"><BdiYearRanges text={suggestion} /></p>
                     </div>
 
                     <div className="danah-result-actions">

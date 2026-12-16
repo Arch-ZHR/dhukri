@@ -121,6 +121,7 @@ const copy = {
     demoBanner: 'تجربة نورة · بنوك وهمية للتوضيح فقط',
     exitDemo: 'خروج من التجربة',
     exitDemoShort: 'خروج',
+    demoExitedToast: 'خرجت من تجربة نورة. تقدر تبدأ طلبك الحين',
     demoReportCta: 'شوف تقرير نورة',
     demoReportHeroTitle: 'ردّ بنكين إن عند نورة حساب',
     demoReportHeroAmount: '1,552.500 د.ك',
@@ -167,6 +168,7 @@ const copy = {
     demoBankHelp: 'هذي بنوك وهمية للتجربة بس.',
     selected: 'بنك مختار',
     generate: (count: number) => `جهّز خطاباتي (${count})`,
+    requestSaveCaption: 'بنطلب منك تسجيل سريع عشان نحفظ خطاباتك',
     saveProfile: 'احفظ وكمل',
     nameRequired: 'اكتب اسمك الكامل.',
     emailInvalid: 'اكتب إيميل صحيح أو خله فاضي.',
@@ -369,6 +371,7 @@ const copy = {
     balancePlaceholder: '0.000',
     saveAccount: 'احفظ الحساب',
     saving: 'نحفظ...',
+    danahFilledToast: 'دانة عبّت الخانات ✓',
     accountSaved: 'حفظنا تفاصيل الحساب.',
     accountDeleted: 'حذفنا سجل الحساب.',
     removeAccount: 'احذف',
@@ -398,6 +401,7 @@ const copy = {
     demoBanner: "Noura's demo · fictional banks for illustration only",
     exitDemo: 'Exit demo',
     exitDemoShort: 'Exit',
+    demoExitedToast: "You've left Noura's demo. You can start your request now.",
     demoReportCta: "See Noura's report",
     demoReportHeroTitle: '2 banks say Noura has an account',
     demoReportHeroAmount: 'KD 1,552.500',
@@ -444,6 +448,7 @@ const copy = {
     demoBankHelp: 'These are fictional banks for the demo only.',
     selected: 'banks selected',
     generate: (count: number) => `Prepare ${count} ${count === 1 ? 'letter' : 'letters'}`,
+    requestSaveCaption: 'We’ll ask you to sign in briefly to save your letters.',
     saveProfile: 'Save and continue',
     nameRequired: 'Enter your full name.',
     emailInvalid: 'Enter a valid email address or leave it blank.',
@@ -647,6 +652,7 @@ const copy = {
     balancePlaceholder: '0.000',
     saveAccount: 'Save account',
     saving: 'Saving...',
+    danahFilledToast: 'Danah filled the fields ✓',
     accountSaved: 'Account details saved',
     accountDeleted: 'Account entry removed',
     removeAccount: 'Remove',
@@ -1062,6 +1068,12 @@ function Workspace() {
   const [requestYearFrom, setRequestYearFrom] = useState('');
   const [requestYearTo, setRequestYearTo] = useState('');
   const [requestLanguage, setRequestLanguage] = useState<Lang | null>(null);
+  const [danahGlowFields, setDanahGlowFields] = useState({
+    openedBy: false,
+    sharesHint: false,
+    yearFrom: false,
+    yearTo: false,
+  });
   const [selectedBanks, setSelectedBanks] = useState<string[]>(() =>
     (initialDemo ? demoBanks : realBanks)
       .filter((bank) => !(initialDemo?.inquiries ?? []).some((inquiry) => inquiry.bankId === bank.id))
@@ -1082,6 +1094,7 @@ function Workspace() {
   const [deleteError, setDeleteError] = useState('');
 
   const noticeTimerRef = useRef<number | null>(null);
+  const danahGlowTimerRef = useRef<number | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
   const banksSectionRef = useRef<HTMLDivElement>(null);
@@ -1309,6 +1322,7 @@ function Workspace() {
   useEffect(
     () => () => {
       if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
+      if (danahGlowTimerRef.current !== null) window.clearTimeout(danahGlowTimerRef.current);
     },
     [],
   );
@@ -1402,6 +1416,7 @@ function Workspace() {
       setFoundAccounts([]);
     }
     setPath('/');
+    showNotice(t.demoExitedToast);
   };
 
   const handleLogout = async () => {
@@ -1655,7 +1670,7 @@ function Workspace() {
             {rtl ? bank.ar : bank.en}
             {isPrepared && <small className="bank-already-prepared">{t.alreadyPrepared}</small>}
           </div>
-          {isSelected && <Check size={16} color="#7C5C24" />}
+          {isSelected && <Check className="bank-option-check" size={16} color="#7C5C24" />}
         </label>
       );
     };
@@ -1746,9 +1761,19 @@ function Workspace() {
       setRequestOpenedBy(values.openedBy);
       setRequestYearFrom(values.yearFrom);
       setRequestYearTo(values.yearTo);
-      if (values.sharesHint) {
-        setRequestSharesHint(values.sharesHint);
-      }
+      setRequestSharesHint(values.sharesHint);
+      setDanahGlowFields({
+        openedBy: !!values.openedBy,
+        sharesHint: !!values.sharesHint,
+        yearFrom: !!values.yearFrom,
+        yearTo: !!values.yearTo,
+      });
+      if (danahGlowTimerRef.current !== null) window.clearTimeout(danahGlowTimerRef.current);
+      danahGlowTimerRef.current = window.setTimeout(() => {
+        setDanahGlowFields({ openedBy: false, sharesHint: false, yearFrom: false, yearTo: false });
+        danahGlowTimerRef.current = null;
+      }, 1500);
+      showNotice(t.danahFilledToast);
       window.setTimeout(() => {
         requestFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 60);
@@ -1812,7 +1837,7 @@ function Workspace() {
                 </p>
               )}
             </div>
-            <div className="field">
+            <div className={`field ${danahGlowFields.openedBy ? 'danah-filled-glow' : ''}`}>
               <label htmlFor="opened-by">{t.openedByLabel}</label>
               <select
                 id="opened-by"
@@ -1829,7 +1854,7 @@ function Workspace() {
                 )}
               </select>
             </div>
-            <div className="field">
+            <div className={`field ${danahGlowFields.sharesHint ? 'danah-filled-glow' : ''}`}>
               <label htmlFor="shares-hint">{t.sharesHintLabel}</label>
               <select
                 id="shares-hint"
@@ -1852,6 +1877,7 @@ function Workspace() {
                   <label htmlFor="year-from">{t.yearFromLabel}</label>
                   <select
                     id="year-from"
+                    className={danahGlowFields.yearFrom ? 'danah-filled-glow-control' : ''}
                     value={requestYearFrom}
                     dir="ltr"
                     onChange={(e) => {
@@ -1870,7 +1896,13 @@ function Workspace() {
                 </div>
                 <div className="field year-select-field">
                   <label htmlFor="year-to">{t.yearToLabel}</label>
-                    <select id="year-to" value={requestYearTo} dir="ltr" onChange={(e) => setRequestYearTo(e.target.value)}>
+                    <select
+                      id="year-to"
+                      className={danahGlowFields.yearTo ? 'danah-filled-glow-control' : ''}
+                      value={requestYearTo}
+                      dir="ltr"
+                      onChange={(e) => setRequestYearTo(e.target.value)}
+                    >
                     <option value="">{t.yearSelectPlaceholder}</option>
                     {yearOptions.map((year) => (
                       <option key={year} value={year} disabled={!!requestYearFrom && Number(year) < Number(requestYearFrom)}>
@@ -1947,6 +1979,7 @@ function Workspace() {
                 </span>
               )} {!savingRequest && (rtl ? <ArrowLeft size={16} /> : <ArrowRight size={16} />)}
             </button>
+            <p className="request-submit-caption">{t.requestSaveCaption}</p>
           </div>
         </form>
       </>

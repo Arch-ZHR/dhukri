@@ -2013,3 +2013,109 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
     opacity: .7;
   }
 }
+
+.request-submit-caption,
+.danah-grab-handle,
+.danah-progress-segments {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .bank-option {
+    min-height: 52px;
+    padding: 8px 10px;
+    border: 1px solid #E6E0D4;
+    background: #fff;
+    opacity: 1;
+  }
+  .bank-option.disabled {
+    border-color: #E6E0D4;
+    background: #fff;
+    opacity: 1;
+  }
+  .bank-option.selected {
+    border: 1.5px solid #C9A35B;
+    background: #FBF6EC;
+  }
+  .bank-option .bank-meta {
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .bank-already-prepared {
+    color: #5B6475;
+    font-size: 12px;
+  }
+  .bank-option-check { flex: none; color: #7C5C24; }
+
+  .form-card { padding-bottom: 124px; }
+  .form-actions {
+    position: fixed;
+    z-index: 45;
+    right: 0;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 8px);
+    left: 0;
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 10px 16px;
+    border-top: 1px solid #E6E0D4;
+    background: #fff;
+    box-shadow: 0 -8px 20px rgba(15,27,51,.12);
+  }
+  .request-generate-button {
+    width: min(100%, 640px);
+    min-height: 52px;
+    margin-inline: auto;
+    justify-content: center;
+  }
+  .request-submit-caption {
+    display: block;
+    width: min(100%, 640px);
+    margin: 0 auto;
+    color: #5B6475;
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .danah-grab-handle {
+    display: block;
+    width: 36px;
+    height: 4px;
+    flex: none;
+    margin: 8px auto 0;
+    border-radius: 999px;
+    background: #D9D2C3;
+  }
+  .danah-progress-label { display: none; }
+  .danah-progress-bar {
+    display: flex;
+    align-items: center;
+    min-height: 20px;
+    padding: 8px 18px;
+  }
+  .danah-progress-segments {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+  }
+  .danah-progress-segment {
+    height: 4px;
+    border-radius: 999px;
+    background: #D9D2C3;
+  }
+  .danah-progress-segment.complete { background: #C9A35B; }
+
+  .field.danah-filled-glow select,
+  .danah-filled-glow-control {
+    border-color: #C9A35B;
+    outline: 2px solid #C9A35B;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(201,163,91,.2);
+  }
+}

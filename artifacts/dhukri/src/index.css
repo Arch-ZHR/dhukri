@@ -220,6 +220,7 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
   transition: background .18s, color .18s;
 }
 .demo-exit-link:hover { background: #0F1B33; color: #F5EBDD; }
+.demo-exit-mobile { display: none; }
 
 .main { width: min(100% - 36px, 1250px); margin: 0 auto; padding: 36px 0 64px; flex: 1; }
 
@@ -1240,6 +1241,9 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
 @media (max-width: 899px) {
   .desktop-nav { display: none; }
   .app-shell.has-mobile-nav { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .app-shell.has-mobile-nav .main {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px) + 16px);
+  }
   .nav.mobile-bottom-nav {
     position: fixed;
     left: 0;
@@ -1253,7 +1257,8 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
     gap: 4px;
     overflow: hidden;
     height: calc(64px + env(safe-area-inset-bottom, 0px));
-    padding: 4px 8px env(safe-area-inset-bottom, 0px);
+    padding: 4px 8px 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     background: #0F1B33;
     border-top: 1px solid rgba(201,163,91,.3);
     box-shadow: 0 -6px 18px rgba(15,27,51,.14);
@@ -1270,7 +1275,7 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
     padding: 4px 7px;
     border: 0;
     border-radius: 10px;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.15;
     text-decoration: none;
     color: #c4cada;
@@ -1290,6 +1295,52 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
   .brand-logo { height: 46px; }
   .header-tools { gap: 8px; }
   .main { width: min(100% - 32px, 640px); padding: 24px 0 42px; }
+  .demo-gold-banner {
+    height: 36px;
+    min-height: 36px;
+    box-sizing: border-box;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px;
+    font-size: 12px;
+    text-align: start;
+    white-space: nowrap;
+    overflow: visible;
+  }
+  .demo-gold-banner > svg { flex: none; }
+  .demo-future-banner-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .demo-banner-text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .demo-banner-text > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .demo-exit-link {
+    flex: none;
+    min-height: 44px;
+    margin-block: -4px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    text-decoration: underline;
+  }
+  .demo-exit-link:hover { background: transparent; color: #0F1B33; }
+  .demo-exit-desktop { display: none; }
+  .demo-exit-mobile { display: inline; }
   .steps { grid-template-columns: 1fr; gap: 12px; margin: 16px 0 28px; }
   .step-card { padding: 16px; }
   .content-grid { grid-template-columns: 1fr; }
@@ -1307,7 +1358,16 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
   .button.small { min-height: 44px; }
   .footer-links a { display: inline-flex; align-items: center; }
   .bank-option { padding: 10px; }
-  .field input, .field select { min-height: 44px; }
+  .field input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  .field select,
+  .field textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea {
+    height: 52px;
+    min-height: 52px;
+    font-size: 16px;
+  }
   .bank-summary-top { align-items: flex-start; flex-direction: column; }
   .letter-paper { padding: 15px; }
 }

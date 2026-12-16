@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
 import { Toaster } from '@/components/ui/toaster';
@@ -14,6 +14,7 @@ import {
   Clipboard,
   Download,
   FileText,
+  House,
   Info,
   LockKeyhole,
   LogOut,
@@ -118,6 +119,7 @@ const copy = {
     demo: 'شوف تجربة نورة',
     demoBanner: 'تجربة نورة · بنوك وهمية للتوضيح فقط',
     exitDemo: 'خروج من التجربة',
+    exitDemoShort: 'خروج',
     demoReportCta: 'شوف تقرير نورة',
     demoReportHeroTitle: 'ردّ بنكين إن عند نورة حساب',
     demoReportHeroAmount: '1,552.500 د.ك',
@@ -384,6 +386,7 @@ const copy = {
     demo: "See Noura's demo",
     demoBanner: "Noura's demo · fictional banks for illustration only",
     exitDemo: 'Exit demo',
+    exitDemoShort: 'Exit',
     demoReportCta: "See Noura's report",
     demoReportHeroTitle: '2 banks say Noura has an account',
     demoReportHeroAmount: 'KD 1,552.500',
@@ -778,6 +781,7 @@ function Shell({
   ];
 
   const mobileNav = [
+    { href: '/', label: t.navHome, icon: <House size={19} /> },
     { href: '/request', label: t.navRequest, icon: <Clipboard size={19} /> },
     { href: '/banks', label: t.navBanks, icon: <Banknote size={19} /> },
     { href: '/report', label: t.navReport, icon: <FileText size={19} /> },
@@ -865,7 +869,7 @@ function Shell({
                   className={`nav-link ${path === href ? 'active' : ''}`}
                   aria-current={path === href ? 'page' : undefined}
                   aria-label={href === '/banks' && waitingCount > 0 ? `${label}, ${waitingCount} ${t.waitingCountLabel}` : label}
-                  data-testid={`link-nav-${href.slice(1)}`}
+                  data-testid={`link-nav-${href === '/' ? 'home' : href.slice(1)}`}
                 >
                   <span className="nav-icon" aria-hidden="true">
                     {icon}
@@ -882,7 +886,7 @@ function Shell({
       {isFutureRoute ? (
         <div className="demo-gold-banner" role="status" data-testid="banner-future-simulation">
           <Sparkles size={15} aria-hidden="true" />
-          <span>{t.futureBanner}</span>
+          <span className="demo-future-banner-text">{t.futureBanner}</span>
         </div>
       ) : (
         isDemoMode &&
@@ -893,7 +897,8 @@ function Shell({
               <span>{t.demoBanner}</span>
             </span>
             <button type="button" className="demo-exit-link" onClick={onExitDemo} data-testid="button-exit-demo">
-              {t.exitDemo}
+              <span className="demo-exit-desktop">{t.exitDemo}</span>
+              <span className="demo-exit-mobile">{t.exitDemoShort}</span>
             </button>
           </div>
         )
@@ -907,42 +912,44 @@ function Shell({
         {children}
       </main>
       <Sadu />
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <div className="footer-brand-block">
-            <span className="footer-brand">
-              {lang === 'ar' ? (
-                <>
-                  ذُخري · <span lang="en">DHUKRI</span>
-                </>
-              ) : (
-                <>
-                  <span lang="ar">ذُخري</span> · DHUKRI
-                </>
-              )}
-            </span>
-            <div className="footer-tagline">{t.footer}</div>
-            <div className="footer-links">
-              <Link href="/how-it-works" data-testid="link-footer-how">
-                {t.footerHow}
-              </Link>
-              <Link href="/privacy" data-testid="link-footer-privacy">
-                {t.footerPrivacy}
-              </Link>
-            </div>
-            <div className="footer-competition">
-              {t.competitionPrefix}
-              <span lang="en" dir="ltr">
-                {t.competitionName}
+      {!isFutureRoute && (
+        <footer className="site-footer">
+          <div className="footer-inner">
+            <div className="footer-brand-block">
+              <span className="footer-brand">
+                {lang === 'ar' ? (
+                  <>
+                    ذُخري · <span lang="en">DHUKRI</span>
+                  </>
+                ) : (
+                  <>
+                    <span lang="ar">ذُخري</span> · DHUKRI
+                  </>
+                )}
               </span>
-              {t.competitionSuffix}
+              <div className="footer-tagline">{t.footer}</div>
+              <div className="footer-links">
+                <Link href="/how-it-works" data-testid="link-footer-how">
+                  {t.footerHow}
+                </Link>
+                <Link href="/privacy" data-testid="link-footer-privacy">
+                  {t.footerPrivacy}
+                </Link>
+              </div>
+              <div className="footer-competition">
+                {t.competitionPrefix}
+                <span lang="en" dir="ltr">
+                  {t.competitionName}
+                </span>
+                {t.competitionSuffix}
+              </div>
+            </div>
+            <div className="footer-disclaimer">
+              {t.footerNote} {t.moneyMessage}
             </div>
           </div>
-          <div className="footer-disclaimer">
-            {t.footerNote} {t.moneyMessage}
-          </div>
-        </div>
-      </footer>
+        </footer>
+      )}
     </div>
   );
 }
@@ -1203,12 +1210,13 @@ function Workspace() {
     document.documentElement.dir = rtl ? 'rtl' : 'ltr';
   }, [lang, rtl, t.pageTitle]);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
+  useLayoutEffect(() => {
+    const frame = window.requestAnimationFrame(() => window.scrollTo(0, 0));
     setConfirmDeleteOpen(false);
     setDeleteError('');
     setExpandedBankId(null);
     setOpenLetterId(null);
+    return () => window.cancelAnimationFrame(frame);
   }, [path]);
 
   useEffect(() => {

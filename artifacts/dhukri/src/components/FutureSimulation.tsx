@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-react';
 import { demoBanks } from '@/lib/demoData';
 import type { Lang } from '@/lib/dhukriData';
@@ -209,12 +209,15 @@ export function FutureSimulation({ lang, rtl, onExitBack, onGoHome }: FutureSimu
     { id: 'central-registry', label: c.registryName },
   ];
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    if (prevStepRef.current !== step) {
-      prevStepRef.current = step;
-      stepHeadingRef.current?.focus({ preventScroll: true });
-    }
+  useLayoutEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      if (prevStepRef.current !== step) {
+        prevStepRef.current = step;
+        stepHeadingRef.current?.focus({ preventScroll: true });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [step]);
 
   useEffect(() => {

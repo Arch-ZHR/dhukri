@@ -251,6 +251,14 @@ const copy = {
     groupNotSent: 'ما انرسل',
     showUnsent: (count: number) => `عرض (${count})`,
     hideUnsent: 'إخفاء',
+    showAllPending: (count: number) => `عرض الكل (${count})`,
+    showFewerPending: 'عرض أقل',
+    seeReport: 'شوف التقرير',
+    demoMoreReplyExampleLabel: 'مثال:',
+    demoMoreReplyExampleText: 'البنك طلب إثبات هوية. رد عليه من قناته الرسمية.',
+    mobileReportSent: 'انرسل',
+    mobileReportReplies: 'وصلت ردود',
+    mobileReportWaiting: 'بانتظار',
     sentSummary: 'انرسلت',
     repliedSummary: 'ردّوا عليها',
     of: 'من',
@@ -520,6 +528,14 @@ const copy = {
     groupNotSent: 'Not sent',
     showUnsent: (count: number) => `Show (${count})`,
     hideUnsent: 'Hide',
+    showAllPending: (count: number) => `Show all (${count})`,
+    showFewerPending: 'Show less',
+    seeReport: 'See report',
+    demoMoreReplyExampleLabel: 'Example:',
+    demoMoreReplyExampleText: 'The bank asked for proof of identity. Reply through its official channel.',
+    mobileReportSent: 'Sent',
+    mobileReportReplies: 'Replies',
+    mobileReportWaiting: 'Waiting',
     sentSummary: 'sent',
     repliedSummary: 'replied',
     of: 'of',
@@ -1059,6 +1075,7 @@ function Workspace() {
   const [expandedBankId, setExpandedBankId] = useState<string | null>(null);
   const [openLetterId, setOpenLetterId] = useState<string | null>(null);
   const [showUnsentBanks, setShowUnsentBanks] = useState(false);
+  const [showAllPendingBanks, setShowAllPendingBanks] = useState(false);
 
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [deletingData, setDeletingData] = useState(false);
@@ -2031,7 +2048,10 @@ function Workspace() {
               { key: 'none', label: t.groupNone, items: inquiries.filter((q) => q.sent && q.reply === 'none') },
               { key: 'not-sent', label: t.groupNotSent, items: inquiries.filter((q) => !q.sent) },
             ].filter((group) => group.items.length > 0).map((group) => (
-              <section className={`tracker-status-group tracker-group-${group.key}`} key={group.key}>
+              <section
+                className={`tracker-status-group tracker-group-${group.key} ${group.key === 'pending' && showAllPendingBanks ? 'show-all' : ''}`}
+                key={group.key}
+              >
                 <div className="tracker-group-heading">
                   <h3>{group.label} <span dir="ltr">({group.items.length})</span></h3>
                   {group.key === 'not-sent' && (
@@ -2165,12 +2185,28 @@ function Workspace() {
                           )}
                         </div>
                       )}
+                      {isDemoMode && q.sent && q.reply === 'more' && (
+                        <p className="demo-more-reply-note">
+                          <strong>{t.demoMoreReplyExampleLabel}</strong> {t.demoMoreReplyExampleText}
+                        </p>
+                      )}
                     </div>
                   )}
                 </article>
                     );
                     })}
                   </div>
+                )}
+                {group.key === 'pending' && group.items.length > 3 && (
+                  <button
+                    type="button"
+                    className="tracker-pending-toggle"
+                    onClick={() => setShowAllPendingBanks((showAll) => !showAll)}
+                    aria-expanded={showAllPendingBanks}
+                    data-testid="button-toggle-pending-banks"
+                  >
+                    {showAllPendingBanks ? t.showFewerPending : t.showAllPending(group.items.length)}
+                  </button>
                 )}
               </section>
             ))}
@@ -2197,6 +2233,21 @@ function Workspace() {
             </div>
           </div>
         )}
+        {(isDemoMode || repliedCount > 0) && (
+          <>
+            <div className="tracker-sticky-spacer" aria-hidden="true" />
+            <div className="tracker-sticky-report">
+              <button
+                type="button"
+                className="button tracker-sticky-report-button"
+                onClick={() => setPath('/report')}
+                data-testid="button-sticky-see-report"
+              >
+                {t.seeReport} {rtl ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
+              </button>
+            </div>
+          </>
+        )}
       </>
     );
   };
@@ -2204,6 +2255,8 @@ function Workspace() {
   const Report = () => {
     const sentCount = inquiries.filter((q) => q.sent).length;
     const count = (r: Reply) => inquiries.filter((q) => q.sent && q.reply === r).length;
+    const repliedCount = count('found') + count('none') + count('more');
+    const pendingCount = count('pending');
     const sharesGuidanceFirst = profile.sharesHint === 'yes' || profile.sharesHint === 'unsure';
     const sharesGuidanceCard = (placement: 'top' | 'bottom') => (
       <section
@@ -2361,6 +2414,20 @@ function Workspace() {
 
         <section className="card report-stats-card">
           <h2 className="card-title">{t.inquiries}</h2>
+          <div className="report-mobile-summary" aria-label={t.inquiries} data-testid="report-mobile-summary">
+            <div className="report-mobile-summary-chip">
+              <strong dir="ltr">{sentCount}</strong>
+              <span>{t.mobileReportSent}</span>
+            </div>
+            <div className="report-mobile-summary-chip">
+              <strong dir="ltr">{repliedCount}</strong>
+              <span>{t.mobileReportReplies}</span>
+            </div>
+            <div className="report-mobile-summary-chip">
+              <strong dir="ltr">{pendingCount}</strong>
+              <span>{t.mobileReportWaiting}</span>
+            </div>
+          </div>
           {stats.map(([key, value]) => (
             <div className="report-stat" key={key} data-testid={`stat-${key}`}>
               <div className="stat-value" dir="ltr">{value}</div>

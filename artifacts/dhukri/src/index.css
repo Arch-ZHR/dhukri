@@ -581,6 +581,7 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
 .field input[aria-invalid="true"] { border-color: #b65449; }
 .field textarea { min-height: 84px; resize: vertical; }
 .form-actions { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 24px; }
+.request-generate-button { white-space: nowrap; }
 .error-text { color: #9f4d3d; font-size: 12px; margin: 0; }
 
 /* Bank Picker */

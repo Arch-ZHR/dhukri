@@ -254,35 +254,35 @@ export function mapAuthError(error: { message?: string } | null, lang: Lang): st
   const msg = (error?.message || '').toLowerCase();
   if (msg.includes('invalid login credentials')) {
     return lang === 'ar'
-      ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+      ? 'الإيميل أو كلمة السر مو صحيحة.'
       : 'Incorrect email or password.';
   }
   if (msg.includes('email not confirmed')) {
     return lang === 'ar'
-      ? 'يرجى تأكيد بريدك الإلكتروني أولاً من الرسالة التي وصلتك.'
+      ? 'أكّد إيميلك من الرسالة اللي وصلتك أول.'
       : 'Please confirm your email address first using the link we sent you.';
   }
   if (msg.includes('user already registered') || msg.includes('already been registered')) {
     return lang === 'ar'
-      ? 'هذا البريد الإلكتروني مسجل مسبقاً. جرّب تسجيل الدخول.'
+      ? 'هذا الإيميل مسجل من قبل. جرّب تسجّل دخولك.'
       : 'This email is already registered. Try logging in instead.';
   }
   if (msg.includes('password should be at least') || msg.includes('weak password')) {
     return lang === 'ar'
-      ? 'يجب أن تكون كلمة المرور 6 أحرف على الأقل.'
+      ? 'كلمة السر لازم تكون 6 حروف على الأقل.'
       : 'Password must be at least 6 characters.';
   }
   if (msg.includes('invalid email') || msg.includes('unable to validate email')) {
     return lang === 'ar'
-      ? 'يرجى إدخال بريد إلكتروني صحيح.'
+      ? 'اكتب إيميل صحيح.'
       : 'Please enter a valid email address.';
   }
   if (msg.includes('rate limit') || msg.includes('too many requests')) {
     return lang === 'ar'
-      ? 'تم إرسال عدة محاولات بسرعة. انتظر قليلاً ثم حاول مرة أخرى.'
+      ? 'حاولت أكثر من مرة بسرعة. انتظر شوي وجرّب مرة ثانية.'
       : 'Too many attempts. Please wait a moment and try again.';
   }
   return lang === 'ar'
-    ? 'تعذر إتمام الطلب الآن. يرجى المحاولة مرة أخرى.'
+    ? 'صار خطأ. جرّب مرة ثانية.'
     : 'Something went wrong. Please try again.';
 }

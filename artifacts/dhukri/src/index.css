@@ -2164,3 +2164,59 @@ input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
     width: 100%;
   }
 }
+
+@media (max-width: 767px) {
+  .home-hero-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .home-hero-copy { display: contents; }
+  .home-hero-visual {
+    order: 0;
+    width: 100%;
+    margin-bottom: 16px;
+  }
+  .hero-pill {
+    order: 1;
+    align-self: center;
+    margin: 0 0 14px;
+    padding: 7px 16px;
+    border: 1px solid rgba(201,163,91,.4);
+    background: #F5EBDD;
+    color: #0F1B33;
+    font-size: 13px;
+  }
+  .hero-pill-dot { display: block; }
+  .hero-pill-desktop { display: inline; }
+  .hero-pill-mobile { display: none; }
+  .hero-headline {
+    order: 2;
+    width: 100%;
+    margin: 0 0 14px;
+    text-align: center;
+  }
+  .hero-subline {
+    order: 3;
+    width: 100%;
+    margin: 0 0 20px;
+    text-align: center;
+  }
+  .hero-actions {
+    order: 4;
+    margin: 0 0 16px;
+  }
+  .home-stat-card {
+    order: 5;
+    width: 100%;
+    margin: 0;
+  }
+  .future-entry-link {
+    order: 6;
+    margin: 14px 0 0;
+  }
+  .hero-trust-ticks {
+    order: 7;
+    margin: 14px 0 0;
+  }
+}
